@@ -20,7 +20,7 @@ import {
 } from "@t3tools/shared/usageLimits";
 import { GaugeIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { msg, T, useGT, useMessages } from "gt-react";
-import { Fragment, useLayoutEffect, useState } from "react";
+import { Fragment, useLayoutEffect, useState, type CSSProperties } from "react";
 
 import { usePrimarySettings } from "../../hooks/useSettings";
 import { observeResize } from "../../lib/observeResize";
@@ -61,6 +61,19 @@ export function barColor(driver: ServerProvider["driver"]): string {
     (entry) => entry.driverKind === driver,
   );
   return presentation?.color ?? "var(--foreground)";
+}
+
+// Diagonal so a short remaining sliver still shows both stops. A left-to-right
+// gradient collapses into one color when the fill is only a few pixels wide.
+// Washed fills are the pooled bars, drawn at 35% opacity under their labels, so
+// they need wider stops or the sheen disappears into the track.
+export function limitFillStyle(color: string, tone: "solid" | "washed" = "solid"): CSSProperties {
+  const [light, mid, dark] = tone === "washed" ? [22, 38, 40] : [58, 42, 78];
+  return {
+    backgroundColor: color,
+    "--limit-fill": color,
+    backgroundImage: `linear-gradient(160deg, color-mix(in oklab, var(--limit-fill) ${light}%, white), var(--limit-fill) ${mid}%, color-mix(in oklab, var(--limit-fill) ${dark}%, black))`,
+  } as CSSProperties;
 }
 
 export function PaceIcon({ pace }: { readonly pace: LimitPace }) {
@@ -190,7 +203,7 @@ function WindowBar({
         {remaining > 0 ? (
           <div
             className="absolute inset-y-1.5 left-0 rounded-full"
-            style={{ width: `${remaining}%`, backgroundColor: color }}
+            style={{ width: `${remaining}%`, ...limitFillStyle(color) }}
           />
         ) : null}
       </div>

@@ -38,7 +38,14 @@ import { Button } from "../ui/button";
 import { OpenAI } from "../Icons";
 import { Alert, AlertTitle } from "../ui/alert";
 import { Popover, PopoverCreateHandle, PopoverPopup, PopoverTrigger } from "../ui/popover";
-import { PaceIcon, ResetCreditDialog, barColor, usePaceMark, useResetCredit } from "./UsageLimits";
+import {
+  PaceIcon,
+  ResetCreditDialog,
+  barColor,
+  limitFillStyle,
+  usePaceMark,
+  useResetCredit,
+} from "./UsageLimits";
 import {
   collectExternalUsageLinks,
   collectLimitNotices,
@@ -414,7 +421,7 @@ function SegmentTriggers({
             <div
               aria-hidden
               className="absolute inset-y-0 left-0 rounded-md opacity-35"
-              style={{ width: `${remaining}%`, backgroundColor: color }}
+              style={{ width: `${remaining}%`, ...limitFillStyle(color, "washed") }}
             />
             {remaining < 100 && reset && refillPercent > 0 ? (
               <div
@@ -511,7 +518,7 @@ function LegendRow({
         <span
           aria-hidden
           className="absolute inset-0 rounded-sm opacity-35"
-          style={{ backgroundColor: color }}
+          style={limitFillStyle(color, "washed")}
         />
         <span className="sr-only">{`${gt`Segment`} `}</span>
         <span className="relative">{index}</span>
