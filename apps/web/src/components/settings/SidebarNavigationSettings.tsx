@@ -1,18 +1,14 @@
-import {
-  NAVIGATION_ENTRY_LABELS,
-  OPTIONAL_NAVIGATION_ENTRIES,
-} from "@t3tools/client-runtime/navigation-entries";
+import { NAVIGATION_ENTRY_LABELS } from "@t3tools/client-runtime/navigation-entries";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { ChartNoAxesColumnIcon, ChevronDownIcon } from "lucide-react";
-import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
+import {
+  SIDEBAR_FOOTER_ENTRIES,
+  useHiddenNavigationEntries,
+} from "../../hooks/useHiddenNavigationEntries";
 import { Button } from "../ui/button";
 import { Menu, MenuCheckboxItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
-
-const SIDEBAR_FOOTER_ENTRIES = ["usage"] as const satisfies ReadonlyArray<
-  (typeof OPTIONAL_NAVIGATION_ENTRIES)[number]
->;
 
 const NAVIGATION_ENTRY_ICONS = {
   usage: ChartNoAxesColumnIcon,

@@ -5,7 +5,7 @@ import "~/index.css";
 import { render } from "../../../test/render";
 import { SidebarNavigationSettings } from "./SidebarNavigationSettings";
 
-const STORAGE_KEY = "t3code:hidden-navigation-entries:v1";
+const STORAGE_KEY = "t3code.hiddenNavigationEntries";
 
 function withCleanHiddenEntries(): Disposable {
   localStorage.removeItem(STORAGE_KEY);
@@ -17,6 +17,19 @@ function withCleanHiddenEntries(): Disposable {
 }
 
 describe("SidebarNavigationSettings", () => {
+  it("ignores pull requests and issues hidden before those links were removed", async () => {
+    using _cleanup = withCleanHiddenEntries();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(["pullRequests", "issues"]));
+    await using screen = await render(<SidebarNavigationSettings />);
+
+    await expect
+      .element(screen.getByRole("button", { name: "Navigation entries: 1 of 1 on" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: "Show all navigation entries" }))
+      .not.toBeInTheDocument();
+  });
+
   it("toggles entries from the menu and resets hidden entries", async () => {
     using _cleanup = withCleanHiddenEntries();
     await page.viewport(900, 600);
