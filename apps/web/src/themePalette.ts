@@ -500,9 +500,9 @@ const RETROWAVE_STOCK_THEME_COLORS: Record<ThemeAppearance, Partial<ThemeColors>
     textMuted: "#7a4574",
     border: "#e0a8d8",
     input: "#d9a0d4",
-    focus: "#0b8eae",
-    accent: "#c40088",
-    accentForeground: "#fff7fd",
+    focus: "#2ee9ff",
+    accent: "#ff3ec8",
+    accentForeground: "#1a0824",
     secondary: "#f6d4f0",
     secondaryForeground: "#2a1030",
     muted: "#f3d8f0",
@@ -516,16 +516,16 @@ const RETROWAVE_STOCK_THEME_COLORS: Record<ThemeAppearance, Partial<ThemeColors>
     warning: "#d97706",
     warningForeground: "#92400e",
     warningSurface: "#fde8c4",
-    update: "#c40088",
-    updateForeground: "#9d0c72",
+    update: "#ff3ec8",
+    updateForeground: "#1a0824",
     updateSurface: "#f8d0ee",
     accentSurface: "#f6d4f0",
     accentSurfaceForeground: "#2a1030",
     messageSurface: "#f3c8ec",
     messageForeground: "#2a1030",
-    messageAction: "#0a6480",
-    messageActionForeground: "#f4feff",
-    messageActionHover: "#08586e",
+    messageAction: "#2ee9ff",
+    messageActionForeground: "#042028",
+    messageActionHover: "#7af4ff",
     codeBackground: "#fff7fd",
     codeForeground: "#2a1030",
     sidebar: "#f0d0ea",
@@ -605,22 +605,16 @@ const RETROWAVE_STOCK_THEME_COLORS: Record<ThemeAppearance, Partial<ThemeColors>
 };
 
 export function getStandardThemeColors(appearance: ThemeAppearance): ThemeColors {
-  const base = appearance === "dark" ? T3_CODE_DARK_THEME_COLORS : T3_CODE_LIGHT_THEME_COLORS;
   if (appearance === "dark") {
     return (standardDarkThemeColors ??= decodeThemeColors({
-      ...base,
+      ...T3_CODE_DARK_THEME_COLORS,
       ...RETROWAVE_STOCK_THEME_COLORS.dark,
     }));
   }
   return (standardLightThemeColors ??= decodeThemeColors({
-    ...base,
+    ...T3_CODE_LIGHT_THEME_COLORS,
     ...RETROWAVE_STOCK_THEME_COLORS.light,
   }));
-}
-
-/** The standard theme as index.css paints it, for solves that measure the page. */
-function getStandardPaintedThemeColors(appearance: ThemeAppearance): ThemeColors {
-  return getStandardThemeColors(appearance);
 }
 
 type ThemeRgbColor = {
@@ -1925,7 +1919,7 @@ export function applyThemePalette(theme: ThemePreference, appearance?: ThemeAppe
   for (const variable of Object.values(APP_THEME_VARIABLES)) {
     root.style.removeProperty(variable);
   }
-  applyContextChipVariables(root, getStandardPaintedThemeColors(appearance ?? "light"));
+  applyContextChipVariables(root, getStandardThemeColors(appearance ?? "light"));
 }
 
 export function resolveThemeAppearance(

@@ -1179,9 +1179,11 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
    --surface-grain note). Layered over the element's background-color, so it
    composes with bg-* utilities. */
 @utility surface-grain {
-  background-image: var(--surface-grain);
-  background-repeat: repeat;
-  background-size: var(--surface-grain-size);
+  /* Grain is the top layer and the only one that tiles. Named themes leave
+     --stock-atmosphere unset, so the rest of the list is none. */
+  background-image: var(--surface-grain), var(--stock-atmosphere, none);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-size: var(--surface-grain-size), auto, auto, auto;
 }
 
 /* Suppress all transitions during theme changes */
@@ -1212,8 +1214,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --card-foreground: #2a1030;
   --popover: #fff7fd;
   --popover-foreground: #2a1030;
-  --primary: #c40088;
-  --primary-foreground: #fff7fd;
+  --primary: #ff3ec8;
+  --primary-foreground: #1a0824;
   --secondary: #f6d4f0;
   --secondary-foreground: #2a1030;
   --muted: #f3d8f0;
@@ -1223,9 +1225,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --icon-muted: #8a5884;
   --message-surface: #f3c8ec;
   --message-foreground: var(--foreground);
-  --message-action: #0a6480;
-  --message-action-foreground: #f4feff;
-  --message-action-hover: #08586e;
+  --message-action: #2ee9ff;
+  --message-action-foreground: #042028;
+  --message-action-hover: #7af4ff;
   --accent: #f6d4f0;
   --accent-foreground: #2a1030;
   --error: #e11d48;
@@ -1235,7 +1237,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --destructive: var(--error);
   --border: #e0a8d8;
   --input: #d9a0d4;
-  --ring: #0b8eae;
+  --ring: #2ee9ff;
   --destructive-foreground: var(--error-foreground);
   --info: var(--color-blue-500);
   --info-foreground: var(--color-blue-700);
@@ -1252,7 +1254,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --warning-foreground: #92400e;
   --warning-surface: #fde8c4;
   --update: var(--primary);
-  --update-foreground: #9d0c72;
+  --update-foreground: #1a0824;
   /* Sidebar primitives, including portaled sheets and settings navigation
      outside the app sidebar, stay on the same blush as the night drive. */
   --sidebar: #f0d0ea;
@@ -1294,6 +1296,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --secondary-foreground: #f6e8ff;
     --muted: #241036;
     --muted-foreground: #c4a8d4;
+    --secondary-label: #b898cc;
+    --sidebar-muted-foreground: #b898cc;
     --placeholder: #a888c0;
     --icon-muted: #b898cc;
     --message-surface: #2c1248;
@@ -1379,42 +1383,24 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   }
 }
 
-/* Sunset wash on the stock shells that actually paint. A full-viewport
-   overlay would reblend every animation; this gradient is part of the
-   surface. Named themes set data-theme-id and keep their own backgrounds.
-   The header is clear so the wash reads in the chat chrome. */
-html:not([data-theme-id])
-  :is(
-    [data-slot="sidebar-inner"],
-    [data-slot="sidebar-inset"],
-    [data-chat-column],
-    [data-app-modal]
-  ) {
-  background-image:
+/* Stock sunset, read by surface-grain. Not set for named themes. */
+html:not([data-theme-id]) {
+  --stock-atmosphere:
     radial-gradient(ellipse 90% 42% at 50% 0%, rgb(255 90 190 / 34%), transparent 70%),
     radial-gradient(ellipse 40% 36% at 100% 100%, rgb(10 160 190 / 18%), transparent 70%),
-    var(--surface-grain);
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: auto, auto, var(--surface-grain-size);
+    radial-gradient(ellipse 36% 28% at 0% 100%, rgb(255 62 200 / 14%), transparent 70%);
 
   @variant dark {
-    background-image:
+    --stock-atmosphere:
       radial-gradient(ellipse 95% 48% at 50% 0%, rgb(255 62 200 / 38%), transparent 68%),
       radial-gradient(ellipse 42% 36% at 100% 0%, rgb(46 233 255 / 20%), transparent 64%),
-      radial-gradient(ellipse 55% 40% at 0% 100%, rgb(140 60 255 / 22%), transparent 70%),
-      var(--surface-grain);
-    background-repeat: no-repeat, no-repeat, no-repeat, repeat;
-    background-size: auto, auto, auto, var(--surface-grain-size);
+      radial-gradient(ellipse 55% 40% at 0% 100%, rgb(140 60 255 / 22%), transparent 70%);
   }
-}
-
-html:not([data-theme-id]) [data-chat-header] {
-  background-color: transparent;
 }
 
 html:not([data-theme-id]) {
   --app-scrollbar-thumb: #d9a0d4;
-  --app-scrollbar-thumb-hover: #c40088;
+  --app-scrollbar-thumb-hover: #ff3ec8;
 
   @variant dark {
     --app-scrollbar-thumb: rgb(255 62 200 / 48%);
