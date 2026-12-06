@@ -68,11 +68,11 @@ export function barColor(driver: ServerProvider["driver"]): string {
 // Washed fills are the pooled bars, drawn at 35% opacity under their labels, so
 // they need wider stops or the sheen disappears into the track.
 export function limitFillStyle(color: string, tone: "solid" | "washed" = "solid"): CSSProperties {
-  const [light, mid, dark] = tone === "washed" ? [22, 38, 40] : [58, 42, 78];
+  const [fillWithWhite, stopAt, fillWithBlack] = tone === "washed" ? [22, 38, 40] : [58, 42, 78];
   return {
     backgroundColor: color,
     "--limit-fill": color,
-    backgroundImage: `linear-gradient(160deg, color-mix(in oklab, var(--limit-fill) ${light}%, white), var(--limit-fill) ${mid}%, color-mix(in oklab, var(--limit-fill) ${dark}%, black))`,
+    backgroundImage: `linear-gradient(160deg, color-mix(in oklab, var(--limit-fill) ${fillWithWhite}%, white), var(--limit-fill) ${stopAt}%, color-mix(in oklab, var(--limit-fill) ${fillWithBlack}%, black))`,
   } as CSSProperties;
 }
 
