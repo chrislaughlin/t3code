@@ -132,6 +132,11 @@ const DEFAULT_BINDINGS = compile([
   },
   {
     shortcut: modShortcut("k"),
+    command: "threadSwitcher.toggle",
+    whenAst: whenNot(whenIdentifier("terminalFocus")),
+  },
+  {
+    shortcut: modShortcut("k", { shiftKey: true }),
     command: "commandPalette.toggle",
     whenAst: whenNot(whenIdentifier("terminalFocus")),
   },

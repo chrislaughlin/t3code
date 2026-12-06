@@ -131,6 +131,71 @@ function keybindingShortcutContext(rule: KeybindingRule): string | null {
   return `${encoded}\u0000${whenAst ? encodeWhenAst(whenAst) : rule.when}`;
 }
 
+const THREAD_SWITCHER_KEYBINDING_MIGRATION_ID = "threadSwitcher:mod+k";
+
+const STOCK_COMMAND_PALETTE_KEYBINDING: KeybindingRule = {
+  key: "mod+k",
+  command: "commandPalette.toggle",
+  when: "!terminalFocus",
+};
+
+const STOCK_COPY_NUMBER_KEYBINDING: KeybindingRule = {
+  key: "mod+shift+k",
+  command: "pullRequest.copyNumber",
+  when: "!terminalFocus",
+};
+
+const MOVED_COMMAND_PALETTE_KEYBINDING: KeybindingRule = {
+  key: "mod+shift+k",
+  command: "commandPalette.toggle",
+  when: "!terminalFocus",
+};
+
+const MOVED_COPY_NUMBER_KEYBINDING: KeybindingRule = {
+  key: "mod+alt+k",
+  command: "pullRequest.copyNumber",
+  when: "!terminalFocus",
+};
+
+// Existing installs already saved the old mod+k palette chord. Startup only
+// inserts missing commands, so a stock palette (and the copy-number chord it
+// needs) has to move before the thread switcher can take mod+k.
+function migrateThreadSwitcherKeybindings(rules: readonly KeybindingRule[]): {
+  readonly rules: readonly KeybindingRule[];
+  readonly changed: boolean;
+  readonly done: boolean;
+} {
+  const paletteIndex = rules.findIndex((rule) =>
+    isSameKeybindingRule(rule, STOCK_COMMAND_PALETTE_KEYBINDING),
+  );
+  if (paletteIndex === -1) return { rules, changed: false, done: true };
+
+  const copyIndex = rules.findIndex((rule) =>
+    isSameKeybindingRule(rule, STOCK_COPY_NUMBER_KEYBINDING),
+  );
+  const shiftTakenByOther = rules.some(
+    (rule, index) =>
+      index !== copyIndex && hasSameShortcutContext(rule, MOVED_COMMAND_PALETTE_KEYBINDING),
+  );
+  if (shiftTakenByOther) return { rules, changed: false, done: false };
+  if (
+    copyIndex !== -1 &&
+    rules.some((rule) => hasSameShortcutContext(rule, MOVED_COPY_NUMBER_KEYBINDING))
+  ) {
+    return { rules, changed: false, done: false };
+  }
+
+  return {
+    rules: rules.map((rule, index) => {
+      if (index === paletteIndex) return MOVED_COMMAND_PALETTE_KEYBINDING;
+      if (index === copyIndex) return MOVED_COPY_NUMBER_KEYBINDING;
+      return rule;
+    }),
+    changed: true,
+    done: true,
+  };
+}
+
 function hasSameShortcutContext(left: KeybindingRule, right: KeybindingRule): boolean {
   const leftContext = keybindingShortcutContext(left);
   const rightContext = keybindingShortcutContext(right);
@@ -487,12 +552,11 @@ const make = Effect.gen(function* () {
       const configExists = yield* readConfigExists;
       if (!configExists) {
         yield* writeConfigAtomically(DEFAULT_KEYBINDINGS);
-        if (pendingLateDefaults.length > 0) {
-          yield* recordAppliedMigrations([
-            ...appliedMigrationIds,
-            ...LATE_DEFAULT_KEYBINDINGS.map((late) => late.id),
-          ]);
-        }
+        yield* recordAppliedMigrations([
+          ...appliedMigrationIds,
+          ...LATE_DEFAULT_KEYBINDINGS.map((late) => late.id),
+          THREAD_SWITCHER_KEYBINDING_MIGRATION_ID,
+        ]);
         yield* Cache.invalidate(resolvedConfigCache, resolvedConfigCacheKey);
         return;
       }
@@ -509,7 +573,12 @@ const make = Effect.gen(function* () {
         yield* Cache.invalidate(resolvedConfigCache, resolvedConfigCacheKey);
         return;
       }
-      const customConfig = runtimeConfig.keybindings;
+      const threadSwitcherMigration = appliedMigrationIds.has(
+        THREAD_SWITCHER_KEYBINDING_MIGRATION_ID,
+      )
+        ? { rules: runtimeConfig.keybindings, changed: false, done: true }
+        : migrateThreadSwitcherKeybindings(runtimeConfig.keybindings);
+      const customConfig = threadSwitcherMigration.rules;
       const existingCommands = new Set(customConfig.map((entry) => entry.command));
       const missingDefaults: KeybindingRule[] = [];
       const shortcutConflictWarnings: Array<{
@@ -583,17 +652,21 @@ const make = Effect.gen(function* () {
           commands: skippedDefaults.map((rule) => rule.command),
         });
       }
-      if (defaultsToAppend.length > 0) {
+      if (defaultsToAppend.length > 0 || threadSwitcherMigration.changed) {
         yield* writeConfigAtomically([...defaultsToAppend, ...customConfig]);
       }
       const settledLateDefaults = pendingLateDefaults.filter(
         (late) => !skippedDefaults.includes(late.rule),
       );
-      if (settledLateDefaults.length > 0) {
-        yield* recordAppliedMigrations([
-          ...appliedMigrationIds,
-          ...settledLateDefaults.map((late) => late.id),
-        ]);
+      const migrationIds = [...appliedMigrationIds, ...settledLateDefaults.map((late) => late.id)];
+      if (
+        threadSwitcherMigration.done &&
+        !appliedMigrationIds.has(THREAD_SWITCHER_KEYBINDING_MIGRATION_ID)
+      ) {
+        migrationIds.push(THREAD_SWITCHER_KEYBINDING_MIGRATION_ID);
+      }
+      if (migrationIds.length > appliedMigrationIds.size) {
+        yield* recordAppliedMigrations(migrationIds);
       }
       yield* Cache.invalidate(resolvedConfigCache, resolvedConfigCacheKey);
     }),

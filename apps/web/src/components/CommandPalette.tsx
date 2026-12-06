@@ -285,6 +285,8 @@ import { openUseInAnotherApp } from "./mcp/UseInAnotherAppDialog";
 import { ProjectContentSearchDialog } from "./search/ProjectContentSearchDialog";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { resolveShortcutCommand, threadJumpIndexFromCommand } from "../keybindings";
+import { ThreadSwitcher } from "./ThreadSwitcher";
+import { useThreadSwitcherStore } from "../threadSwitcherStore";
 import { CommandDialog, CommandDialogPopup, CommandFooterAction } from "./ui/command";
 import { Button } from "./ui/button";
 import { stackedThreadToast, toastManager } from "./ui/toast";
@@ -342,6 +344,7 @@ const NEW_THREAD_NO_PROJECT_VALUE = "new-thread-in:no-project";
 export function CommandPalette({ children }: { children: ReactNode }) {
   useCommandPaletteMount();
   const state = useCommandPaletteStore();
+  const threadSwitcherOpen = useThreadSwitcherStore((store) => store.open);
   const setOpen = (open: boolean) => dispatchCommandPalette({ _tag: "SetOpen", open });
   const openChildSearch = (mode: "files" | "content", context: CommandPaletteReturnContext) =>
     dispatchCommandPalette({ _tag: "OpenChildSearch", mode, context });
@@ -366,7 +369,7 @@ export function CommandPalette({ children }: { children: ReactNode }) {
           setOpen(open);
         }}
       >
-        <div className="contents" inert={state.open}>
+        <div className="contents" inert={state.open || threadSwitcherOpen}>
           {children}
         </div>
         <CommandPaletteDialog
@@ -378,6 +381,7 @@ export function CommandPalette({ children }: { children: ReactNode }) {
           initialContext={state.restoredSearch}
         />
       </CommandDialog>
+      <ThreadSwitcher />
     </ComposerHandleContext>
   );
 }

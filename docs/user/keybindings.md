@@ -29,9 +29,14 @@ In the model picker, use `Left`/`Shift+Tab` to move to the provider list, `Right
 ## Copy pull request and thread references
 
 - `mod+shift+c`: Copies the open PR's URL (or copies a thread chip link when no PR is open).
-- `mod+shift+k`: Copies the open PR's `#number`.
+- `mod+alt+k`: Copies the open PR's `#number`.
 
 Remap under **Copy Link or Thread** and **Copy Number** in **Settings → Keybindings**.
+
+## Switch threads and run commands
+
+- **Thread switcher** (`mod+k`): Lists threads in Working, Settled, Archived, and Snoozed. Type to filter by title, then Enter to open one.
+- **Command palette** (`mod+shift+k`): Runs commands and searches threads, projects, and message contents.
 
 ## Find
 

@@ -19,10 +19,17 @@ export const useCommandPaletteStore = create<CommandPaletteUiState>(() => INITIA
 
 let returnFocus: { element: HTMLElement | null; href: string; focusRequest: number } | null = null;
 
+let onCommandPaletteOpening: (() => void) | null = null;
+
+export function setCommandPaletteOpeningListener(listener: () => void): void {
+  onCommandPaletteOpening = listener;
+}
+
 export function dispatchCommandPalette(action: CommandPaletteUiAction): void {
   const state = useCommandPaletteStore.getState();
   const next = reduceCommandPaletteUiState(state, action);
   if (!state.open && next.open) {
+    onCommandPaletteOpening?.();
     // The workspace turns inert before the popup mounts, which blurs the opener.
     returnFocus = {
       element: document.activeElement instanceof HTMLElement ? document.activeElement : null,

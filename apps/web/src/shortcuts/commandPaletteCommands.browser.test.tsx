@@ -5,6 +5,7 @@ import { userEvent } from "vite-plus/test/browser";
 import { render } from "../../test/render";
 import { useCommandPaletteMount, useCommandPaletteStore } from "../commandPaletteStore";
 import { useThemeEditorStore } from "../components/settings/themeEditorStore";
+import { useThreadSwitcherStore } from "../threadSwitcherStore";
 import { installCommandPaletteCommands } from "./commandPaletteCommands";
 
 const keybindings = compileResolvedKeybindingsConfig([
@@ -20,6 +21,7 @@ function MountedPalette() {
 
 function setup() {
   useCommandPaletteStore.setState(useCommandPaletteStore.getInitialState(), true);
+  useThreadSwitcherStore.setState({ open: false, session: 0 }, true);
   useThemeEditorStore.setState(useThemeEditorStore.getInitialState(), true);
 }
 
@@ -49,5 +51,27 @@ describe("command palette shortcuts", () => {
 
     await screen.rerender(<div />);
     expect(useCommandPaletteStore.getState().open).toBe(false);
+  });
+
+  it("opens the thread switcher on mod+k and the command palette on mod+shift+k", async () => {
+    setup();
+    const keybindings = compileResolvedKeybindingsConfig([
+      { key: "mod+k", command: "threadSwitcher.toggle", when: "!terminalFocus" },
+      { key: "mod+shift+k", command: "commandPalette.toggle", when: "!terminalFocus" },
+    ]);
+    using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
+    await using screen = await render(<MountedPalette />, { router: "/" });
+    using commands = new DisposableStack();
+    commands.defer(
+      installCommandPaletteCommands(screen.router!, { keybindings: () => keybindings }),
+    );
+
+    await userEvent.keyboard("{Control>}k{/Control}");
+    expect(useThreadSwitcherStore.getState().open).toBe(true);
+    expect(useCommandPaletteStore.getState().open).toBe(false);
+
+    await userEvent.keyboard("{Control>}{Shift>}k{/Shift}{/Control}");
+    expect(useCommandPaletteStore.getState().open).toBe(true);
+    expect(useThreadSwitcherStore.getState().open).toBe(false);
   });
 });

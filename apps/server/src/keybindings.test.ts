@@ -495,6 +495,53 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
     }).pipe(Effect.provide(layerKeybindings())),
   );
 
+  it.effect("moves a stock command palette off mod+k so the thread switcher can take it", () =>
+    Effect.gen(function* () {
+      const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
+      const previousDefaults = SharedKeybindings.DEFAULT_KEYBINDINGS.flatMap((rule) => {
+        if (rule.command === "threadSwitcher.toggle") return [];
+        if (rule.command === "commandPalette.toggle") return [{ ...rule, key: "mod+k" }];
+        if (rule.command === "pullRequest.copyNumber") return [{ ...rule, key: "mod+shift+k" }];
+        return [rule];
+      });
+      yield* writeKeybindingsConfig(keybindingsConfigPath, previousDefaults);
+
+      const keybindings = yield* Keybindings.Keybindings;
+      yield* keybindings.syncDefaultKeybindingsOnStartup;
+
+      const persisted = yield* readKeybindingsConfig(keybindingsConfigPath);
+      const keyFor = (command: string) => persisted.find((rule) => rule.command === command)?.key;
+      assert.equal(keyFor("threadSwitcher.toggle"), "mod+k");
+      assert.equal(keyFor("commandPalette.toggle"), "mod+shift+k");
+      assert.equal(keyFor("pullRequest.copyNumber"), "mod+alt+k");
+
+      yield* keybindings.syncDefaultKeybindingsOnStartup;
+      const again = yield* readKeybindingsConfig(keybindingsConfigPath);
+      assert.deepEqual(again, persisted);
+    }).pipe(Effect.provide(layerKeybindings())),
+  );
+
+  it.effect(
+    "leaves a customized command palette in place and puts the thread switcher on mod+k",
+    () =>
+      Effect.gen(function* () {
+        const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
+        yield* writeKeybindingsConfig(keybindingsConfigPath, [
+          { key: "mod+shift+y", command: "commandPalette.toggle", when: "!terminalFocus" },
+          { key: "mod+shift+k", command: "pullRequest.copyNumber", when: "!terminalFocus" },
+        ]);
+
+        const keybindings = yield* Keybindings.Keybindings;
+        yield* keybindings.syncDefaultKeybindingsOnStartup;
+
+        const persisted = yield* readKeybindingsConfig(keybindingsConfigPath);
+        const keyFor = (command: string) => persisted.find((rule) => rule.command === command)?.key;
+        assert.equal(keyFor("commandPalette.toggle"), "mod+shift+y");
+        assert.equal(keyFor("pullRequest.copyNumber"), "mod+shift+k");
+        assert.equal(keyFor("threadSwitcher.toggle"), "mod+k");
+      }).pipe(Effect.provide(layerKeybindings())),
+  );
+
   it.effect("refuses to overwrite malformed keybindings config", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;

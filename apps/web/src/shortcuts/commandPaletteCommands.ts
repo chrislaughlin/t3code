@@ -16,6 +16,7 @@ import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "..
 import { type CommandHandler, type CommandScopeOptions, registerCommands } from "./dispatcher";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { resolveThreadRouteTarget } from "../threadRoutes";
+import { toggleThreadSwitcher } from "../threadSwitcherStore";
 
 function consume(event: KeyboardEvent): void {
   event.preventDefault();
@@ -116,6 +117,11 @@ export function installCommandPaletteCommands(
         void router.navigate({ to: "/usage" });
       },
       "commandPalette.toggle": toggleOverlay("commandPalette.toggle"),
+      "threadSwitcher.toggle": (event) => {
+        consume(event);
+        if (event.repeat) return;
+        toggleThreadSwitcher();
+      },
       "filePicker.toggle": toggleOverlay("filePicker.toggle"),
       "projectSearch.toggle": toggleOverlay("projectSearch.toggle"),
     },

@@ -23041,5 +23041,12 @@
   "15cf1e5f6faf65ee": "Nenhuma voz corresponde.",
   "466fedece1f482ae": "Modelo",
   "b04d07a7e53f477b": "O modelo do OpenRouter que transcreve seu ditado.",
-  "e7099a2abf7a2773": "tts texto para fala ler em voz alta voz reprodução Grok OpenRouter ElevenLabs"
+  "e7099a2abf7a2773": "tts texto para fala ler em voz alta voz reprodução Grok OpenRouter ElevenLabs",
+  "ce225dfb3bf509e8": "Working",
+  "108f4f86351532b5": "Settled",
+  "6c4c0d5bb0f7db89": "Archived",
+  "27938eb2d8ff80f7": "Snoozed",
+  "2155138acdae213c": "Thread switcher",
+  "1540ffbf659dfe1f": "No matching threads.",
+  "731ea918399e076c": "Thread Switcher: Toggle"
 }

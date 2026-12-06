@@ -38,9 +38,10 @@ export function openCommandPalette(detail: CommandPaletteOpenDetail = {}): void 
   }
 }
 
-/** True while the palette popup is on screen, including its closing animation. */
+/** True while the command palette or thread switcher is on screen, including its closing animation. */
 export function isCommandPaletteOpen(): boolean {
   return (
-    typeof document !== "undefined" && document.querySelector("[data-command-palette]") !== null
+    typeof document !== "undefined" &&
+    document.querySelector("[data-command-palette], [data-thread-switcher]") !== null
   );
 }

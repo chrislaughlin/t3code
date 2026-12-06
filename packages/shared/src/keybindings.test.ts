@@ -17,6 +17,15 @@ import {
   resolveShortcutForComposerModifier,
 } from "./keybindings.ts";
 
+describe("default keybindings", () => {
+  it("opens the thread switcher with mod+k and the command palette with mod+shift+k", () => {
+    const byCommand = new Map(DEFAULT_KEYBINDINGS.map((rule) => [rule.command, rule.key]));
+    expect(byCommand.get("threadSwitcher.toggle")).toBe("mod+k");
+    expect(byCommand.get("commandPalette.toggle")).toBe("mod+shift+k");
+    expect(byCommand.get("pullRequest.copyNumber")).toBe("mod+alt+k");
+  });
+});
+
 describe("KEYBINDINGS_DEFAULTS_DIGEST", () => {
   it("computes a stable deterministic hex digest that changes when defaults change", () => {
     expect(KEYBINDINGS_DEFAULTS_DIGEST).toMatch(/^[0-9a-f]{16}$/);

@@ -22018,5 +22018,12 @@
   "15cf1e5f6faf65ee": "一致する音声はありません。",
   "466fedece1f482ae": "モデル",
   "b04d07a7e53f477b": "音声入力を文字起こしする OpenRouter のモデル。",
-  "e7099a2abf7a2773": "tts 音声合成 読み上げ 音声 再生 Grok OpenRouter ElevenLabs"
+  "e7099a2abf7a2773": "tts 音声合成 読み上げ 音声 再生 Grok OpenRouter ElevenLabs",
+  "ce225dfb3bf509e8": "Working",
+  "108f4f86351532b5": "Settled",
+  "6c4c0d5bb0f7db89": "Archived",
+  "27938eb2d8ff80f7": "Snoozed",
+  "2155138acdae213c": "Thread switcher",
+  "1540ffbf659dfe1f": "No matching threads.",
+  "731ea918399e076c": "Thread Switcher: Toggle"
 }
