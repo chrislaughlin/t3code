@@ -63,11 +63,11 @@ export function SidebarStageBackdrop({ variant }: { variant: SidebarStageBackdro
 }
 
 function StageBackdropArt({ variant }: { variant: SidebarStageBackdropVariant }) {
-  return variant === "nightly" ? <NightlySkyArt /> : <DevBlueprintArt />;
+  return variant === "nightly" ? <NightlySkyArt /> : <DevSynthwaveArt />;
 }
 
 export function StageBackdropButtonArt({ variant }: { variant: SidebarStageBackdropVariant }) {
-  return variant === "nightly" ? <NightlySkyArt compact /> : <DevBlueprintArt compact />;
+  return variant === "nightly" ? <NightlySkyArt compact /> : <DevSynthwaveArt compact />;
 }
 
 const NIGHTLY_STARS: ReadonlyArray<{
@@ -213,21 +213,47 @@ function NightlySkyArt({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function DevBlueprintArt({ compact = false }: { compact?: boolean }) {
+const SYNTHWAVE_STARS: ReadonlyArray<{
+  cx: number;
+  cy: number;
+  r: number;
+  opacity: number;
+}> = [
+  { cx: 18, cy: 10, r: 0.55, opacity: 0.8 },
+  { cx: 46, cy: 22, r: 0.4, opacity: 0.5 },
+  { cx: 72, cy: 8, r: 0.5, opacity: 0.7 },
+  { cx: 112, cy: 16, r: 0.35, opacity: 0.45 },
+  { cx: 148, cy: 6, r: 0.55, opacity: 0.75 },
+  { cx: 188, cy: 20, r: 0.4, opacity: 0.55 },
+  { cx: 236, cy: 9, r: 0.5, opacity: 0.65 },
+  { cx: 278, cy: 18, r: 0.35, opacity: 0.5 },
+  { cx: 318, cy: 7, r: 0.55, opacity: 0.8 },
+  { cx: 360, cy: 21, r: 0.4, opacity: 0.5 },
+];
+
+const SYNTHWAVE_SPARKLES: ReadonlyArray<{ x: number; y: number }> = [
+  { x: 96, y: 14 },
+  { x: 214, y: 26 },
+  { x: 340, y: 12 },
+];
+
+function DevSynthwaveArt({ compact = false }: { compact?: boolean }) {
   const idPrefix = useId().replaceAll(":", "");
-  const paperId = `${idPrefix}-stage-bp-paper`;
-  const glowId = `${idPrefix}-stage-bp-glow`;
-  const celesteGlowId = `${idPrefix}-stage-bp-glow-celeste`;
-  const violetGlowId = `${idPrefix}-stage-bp-glow-violet`;
-  const minorGridId = `${idPrefix}-stage-bp-grid-minor`;
-  const majorGridId = `${idPrefix}-stage-bp-grid-major`;
-  const rulerId = `${idPrefix}-stage-bp-ruler`;
-  const glowsId = `${idPrefix}-stage-bp-glows`;
-  const annotationsId = `${idPrefix}-stage-bp-annotations`;
+  const skyId = `${idPrefix}-stage-sw-sky`;
+  const sunId = `${idPrefix}-stage-sw-sun`;
+  const sunGlowId = `${idPrefix}-stage-sw-sun-glow`;
+  const horizonId = `${idPrefix}-stage-sw-horizon`;
+  const floorId = `${idPrefix}-stage-sw-floor`;
+  const magentaGlowId = `${idPrefix}-stage-sw-glow-magenta`;
+  const cyanGlowId = `${idPrefix}-stage-sw-glow-cyan`;
+  const starsId = `${idPrefix}-stage-sw-stars`;
+  const sceneId = `${idPrefix}-stage-sw-scene`;
+  const sunStripesId = `${idPrefix}-stage-sw-sun-stripes`;
+  const sunClipId = `${idPrefix}-stage-sw-sun-clip`;
 
   return (
     <svg
-      data-stage-art="blueprint"
+      data-stage-art="synthwave"
       className="h-full w-full"
       fill="none"
       preserveAspectRatio="xMinYMin slice"
@@ -235,161 +261,147 @@ function DevBlueprintArt({ compact = false }: { compact?: boolean }) {
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <linearGradient
-          id={paperId}
-          x1="60"
-          y1="0"
-          x2="220"
-          y2="96"
-          gradientUnits="userSpaceOnUse"
-          spreadMethod="reflect"
-        >
-          <stop style={{ stopColor: "var(--stage-art-bottom)" }} />
-          <stop offset="0.5" style={{ stopColor: "var(--stage-art-mid)" }} />
-          <stop offset="1" style={{ stopColor: "var(--stage-art-top)" }} />
+        <linearGradient id={skyId} x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse">
+          <stop style={{ stopColor: "var(--stage-art-top)" }} />
+          <stop offset="0.45" style={{ stopColor: "var(--stage-art-mid)" }} />
+          <stop offset="1" style={{ stopColor: "var(--stage-art-bottom)" }} />
+        </linearGradient>
+        <linearGradient id={sunId} x1="192" y1="8" x2="192" y2="58" gradientUnits="userSpaceOnUse">
+          <stop style={{ stopColor: "var(--stage-art-highlight)" }} />
+          <stop offset="0.55" style={{ stopColor: "var(--stage-art-secondary)" }} />
+          <stop offset="1" style={{ stopColor: "var(--stage-art-tertiary)" }} />
         </linearGradient>
         <radialGradient
-          id={glowId}
+          id={sunGlowId}
           cx="0"
           cy="0"
           r="1"
-          gradientTransform="translate(216 14) rotate(137) scale(120 84)"
+          gradientTransform="translate(192 42) scale(88 52)"
           gradientUnits="userSpaceOnUse"
         >
-          <stop style={{ stopColor: "var(--stage-art-highlight)" }} stopOpacity="0.4" />
+          <stop style={{ stopColor: "var(--stage-art-highlight)" }} stopOpacity="0.55" />
           <stop
-            offset="0.52"
+            offset="0.45"
             style={{ stopColor: "var(--stage-art-secondary)" }}
-            stopOpacity="0.16"
+            stopOpacity="0.22"
           />
           <stop offset="1" style={{ stopColor: "var(--stage-art-bottom)" }} stopOpacity="0" />
         </radialGradient>
-        <radialGradient
-          id={celesteGlowId}
-          cx="0"
-          cy="0"
-          r="1"
-          gradientTransform="translate(474 44) rotate(166) scale(156 92)"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop style={{ stopColor: "var(--stage-art-celeste-highlight)" }} stopOpacity="0.34" />
+        <linearGradient id={horizonId} x1="0" y1="46" x2="0" y2="58" gradientUnits="userSpaceOnUse">
+          <stop style={{ stopColor: "var(--stage-art-celeste-highlight)" }} stopOpacity="0" />
           <stop
             offset="0.5"
             style={{ stopColor: "var(--stage-art-celeste-secondary)" }}
-            stopOpacity="0.18"
+            stopOpacity="0.55"
           />
-          <stop offset="1" style={{ stopColor: "var(--stage-art-bottom)" }} stopOpacity="0" />
-        </radialGradient>
+          <stop
+            style={{ stopColor: "var(--stage-art-celeste-highlight)" }}
+            stopOpacity="0"
+            offset="1"
+          />
+        </linearGradient>
+        <linearGradient id={floorId} x1="0" y1="54" x2="0" y2="96" gradientUnits="userSpaceOnUse">
+          <stop style={{ stopColor: "var(--stage-art-bottom)" }} stopOpacity="0.2" />
+          <stop offset="1" style={{ stopColor: "var(--stage-art-bottom)" }} stopOpacity="0.92" />
+        </linearGradient>
         <radialGradient
-          id={violetGlowId}
+          id={magentaGlowId}
           cx="0"
           cy="0"
           r="1"
-          gradientTransform="translate(704 18) rotate(145) scale(132 88)"
+          gradientTransform="translate(96 70) scale(120 48)"
           gradientUnits="userSpaceOnUse"
         >
-          <stop style={{ stopColor: "var(--stage-art-violet-highlight)" }} stopOpacity="0.3" />
-          <stop
-            offset="0.52"
-            style={{ stopColor: "var(--stage-art-tertiary)" }}
-            stopOpacity="0.14"
-          />
+          <stop style={{ stopColor: "var(--stage-art-violet-highlight)" }} stopOpacity="0.4" />
           <stop offset="1" style={{ stopColor: "var(--stage-art-bottom)" }} stopOpacity="0" />
         </radialGradient>
-        <pattern id={minorGridId} width="8" height="8" patternUnits="userSpaceOnUse">
-          <path
-            d="M8 0H0V8"
-            style={{ stroke: "var(--stage-art-grid-line)" }}
-            strokeOpacity="0.14"
-            strokeWidth="0.5"
+        <radialGradient
+          id={cyanGlowId}
+          cx="0"
+          cy="0"
+          r="1"
+          gradientTransform="translate(300 68) scale(110 44)"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop style={{ stopColor: "var(--stage-art-celeste-highlight)" }} stopOpacity="0.35" />
+          <stop offset="1" style={{ stopColor: "var(--stage-art-bottom)" }} stopOpacity="0" />
+        </radialGradient>
+        <clipPath id={sunClipId}>
+          <circle cx="192" cy="42" r="28" />
+        </clipPath>
+        <pattern id={sunStripesId} width="56" height="6" patternUnits="userSpaceOnUse">
+          <rect
+            width="56"
+            height="3.2"
+            style={{ fill: "var(--stage-art-bottom)" }}
+            fillOpacity="0.55"
           />
         </pattern>
-        <pattern id={majorGridId} width="32" height="32" patternUnits="userSpaceOnUse">
-          <path
-            d="M32 0H0V32"
-            style={{ stroke: "var(--stage-art-grid-line)" }}
-            strokeOpacity="0.26"
-            strokeWidth="0.6"
-          />
-        </pattern>
-        <pattern id={rulerId} width="32" height="6" patternUnits="userSpaceOnUse">
-          <path
-            d="M4 0V2.5M12 0V2.5M20 0V4M28 0V2.5"
-            style={{ stroke: "var(--stage-art-line)" }}
-            strokeOpacity="0.5"
-            strokeWidth="0.5"
-          />
-        </pattern>
-        <pattern id={glowsId} width="768" height="96" patternUnits="userSpaceOnUse">
-          <rect width="768" height="96" fill={`url(#${glowId})`} />
-          <rect width="768" height="96" fill={`url(#${celesteGlowId})`} />
-          <rect width="768" height="96" fill={`url(#${violetGlowId})`} />
-        </pattern>
-        <pattern id={annotationsId} width="768" height="96" patternUnits="userSpaceOnUse">
+        <pattern id={starsId} width="384" height="96" patternUnits="userSpaceOnUse">
+          <g style={{ fill: "var(--stage-art-line)" }}>
+            {SYNTHWAVE_STARS.map((star) => (
+              <circle
+                key={`${star.cx}-${star.cy}`}
+                cx={star.cx}
+                cy={star.cy}
+                r={star.r}
+                fillOpacity={star.opacity}
+              />
+            ))}
+          </g>
           <g
             style={{ stroke: "var(--stage-art-line)" }}
             strokeLinecap="round"
-            strokeOpacity="0.6"
-            strokeWidth="0.7"
+            strokeOpacity="0.75"
+            strokeWidth="0.6"
           >
-            <path d="M180 64H264" strokeDasharray="5 4" />
-            <path d="M180 61V67M264 61V67" />
-            <path d="M276 10V44" strokeDasharray="4 4" strokeOpacity="0.5" />
-            <path d="M273 10H279M273 44H279" strokeOpacity="0.5" />
-            <path d="M348 30H428" strokeDasharray="3.5 5" strokeOpacity="0.5" />
-            <path d="M348 27V33M428 27V33" strokeOpacity="0.5" />
-            <path d="M512 48V80" strokeDasharray="5 3" strokeOpacity="0.45" />
-            <path d="M509 48H515M509 80H515" strokeOpacity="0.45" />
-            <path d="M590 70H724" strokeDasharray="7 4" strokeOpacity="0.55" />
-            <path d="M590 67V73M724 67V73" strokeOpacity="0.55" />
+            {SYNTHWAVE_SPARKLES.map((sparkle) => (
+              <g key={`${sparkle.x}-${sparkle.y}`}>
+                <path d={`M${sparkle.x - 1.8} ${sparkle.y}H${sparkle.x + 1.8}`} />
+                <path d={`M${sparkle.x} ${sparkle.y - 1.8}V${sparkle.y + 1.8}`} />
+              </g>
+            ))}
+          </g>
+        </pattern>
+        <pattern id={sceneId} width="384" height="96" patternUnits="userSpaceOnUse">
+          <rect width="384" height="96" fill={`url(#${sunGlowId})`} />
+          <rect width="384" height="96" fill={`url(#${magentaGlowId})`} />
+          <rect width="384" height="96" fill={`url(#${cyanGlowId})`} />
+          <rect y="46" width="384" height="12" fill={`url(#${horizonId})`} />
+
+          <g clipPath={`url(#${sunClipId})`}>
+            <circle cx="192" cy="42" r="28" fill={`url(#${sunId})`} />
+            <rect x="164" y="42" width="56" height="28" fill={`url(#${sunStripesId})`} />
           </g>
 
+          <rect y="54" width="384" height="42" fill={`url(#${floorId})`} />
+
           <g
-            style={{ stroke: "var(--stage-art-line)" }}
+            style={{ stroke: "var(--stage-art-grid-line)" }}
             strokeLinecap="round"
             strokeOpacity="0.55"
-            strokeWidth="0.6"
+            strokeWidth="0.7"
           >
-            <g>
-              <path d="M34 60L38 64M38 60L34 64" />
-            </g>
-            <g>
-              <path d="M228 26H234M231 23V29" />
-            </g>
-            <g>
-              <path d="M143 51H149M146 48V54" />
-            </g>
-            <g>
-              <path d="M316 16L322 22M322 16L316 22" />
-            </g>
-            <g>
-              <path d="M468 70H476M472 66V74" />
-            </g>
-            <g>
-              <path d="M558 28L564 34M564 28L558 34" />
-            </g>
-            <g>
-              <path d="M742 44H750M746 40V48" />
-            </g>
-          </g>
-
-          <g style={{ stroke: "var(--stage-art-line)" }} strokeOpacity="0.35" strokeWidth="0.6">
-            <circle cx="196" cy="38" r="13" strokeDasharray="3.5 4" />
-            <path d="M196 33V43M191 38H201" strokeOpacity="0.6" strokeWidth="0.4" />
-            <circle cx="414" cy="64" r="10" strokeDasharray="2.5 3.5" />
-            <path d="M414 60V68M410 64H418" strokeOpacity="0.6" strokeWidth="0.4" />
-            <circle cx="648" cy="32" r="15" strokeDasharray="4 5" />
-            <path d="M648 26V38M642 32H654" strokeOpacity="0.6" strokeWidth="0.4" />
+            <path d="M0 56H384" strokeOpacity="0.75" />
+            <path d="M0 62H384" strokeOpacity="0.45" />
+            <path d="M0 70H384" strokeOpacity="0.4" />
+            <path d="M0 80H384" strokeOpacity="0.35" />
+            <path d="M0 92H384" strokeOpacity="0.3" />
+            <path d="M192 56L48 96" strokeOpacity="0.5" />
+            <path d="M192 56L96 96" strokeOpacity="0.45" />
+            <path d="M192 56L144 96" strokeOpacity="0.4" />
+            <path d="M192 56L240 96" strokeOpacity="0.4" />
+            <path d="M192 56L288 96" strokeOpacity="0.45" />
+            <path d="M192 56L336 96" strokeOpacity="0.5" />
+            <path d="M192 56L0 88" strokeOpacity="0.28" />
+            <path d="M192 56L384 88" strokeOpacity="0.28" />
           </g>
         </pattern>
       </defs>
 
-      <rect width="100%" height="96" fill={`url(#${paperId})`} />
-      <rect width="100%" height="96" fill={`url(#${glowsId})`} />
-      <rect width="100%" height="96" fill={`url(#${minorGridId})`} />
-      <rect width="100%" height="96" fill={`url(#${majorGridId})`} />
-      <rect width="100%" height="6" fill={`url(#${rulerId})`} />
-      <rect width="100%" height="96" fill={`url(#${annotationsId})`} />
+      <rect width="100%" height="96" fill={`url(#${skyId})`} />
+      <rect width="100%" height="96" fill={`url(#${starsId})`} />
+      <rect width="100%" height="96" fill={`url(#${sceneId})`} />
     </svg>
   );
 }

@@ -17,17 +17,14 @@ import.meta.hot?.dispose(stopTrackingKeyboardLayout);
 
 const router = startAppServices();
 
-const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
-
 const app = <AppRoot router={router} />;
 
-// Split by runtime to keep Clerk out of local startup and clerk-js out of browser builds.
-const managedAuthShellModule =
-  clerkPublishableKey && hasCloudPublicConfig()
-    ? isElectron
-      ? import("./components/clerk/ElectronManagedAuthShell")
-      : import("./components/clerk/BrowserManagedAuthShell")
-    : null;
+// Vide Code: never load Clerk / T3 Connect auth shells.
+const managedAuthShellModule = hasCloudPublicConfig()
+  ? isElectron
+    ? import("./components/clerk/ElectronManagedAuthShell")
+    : import("./components/clerk/BrowserManagedAuthShell")
+  : null;
 
 const initialRouteLoad = router.load();
 if (isElectron) {
