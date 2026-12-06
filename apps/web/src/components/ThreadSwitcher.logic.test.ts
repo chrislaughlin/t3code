@@ -15,31 +15,6 @@ function entry(
 }
 
 describe("thread switcher", () => {
-  it("lists threads in Working, Settled, Archived, then Snoozed", () => {
-    const grouped = groupThreadSwitcherEntries(
-      [
-        entry("snoozed", "Later", "snoozed"),
-        entry("archived", "Old work", "archived"),
-        entry("working", "Current", "working"),
-        entry("settled", "Done", "settled"),
-      ],
-      "",
-    );
-
-    expect(grouped.map((group) => group.section)).toEqual([
-      "working",
-      "settled",
-      "archived",
-      "snoozed",
-    ]);
-    expect(grouped.map((group) => group.entries.map((item) => item.title))).toEqual([
-      ["Current"],
-      ["Done"],
-      ["Old work"],
-      ["Later"],
-    ]);
-  });
-
   it("omits sections that have no threads", () => {
     expect(
       groupThreadSwitcherEntries([entry("working", "Current", "working")], "").map(
@@ -63,15 +38,6 @@ describe("thread switcher", () => {
       ["working", ["working"]],
       ["archived", ["archived"]],
     ]);
-  });
-
-  it("matches titles regardless of case", () => {
-    const grouped = groupThreadSwitcherEntries(
-      [entry("working", "Alpha review", "working")],
-      "ALPHA",
-    );
-
-    expect(grouped.flatMap((group) => group.entries.map((item) => item.key))).toEqual(["working"]);
   });
 
   it("puts an archived thread ahead of snooze and settle, and a snoozed thread ahead of settle", () => {

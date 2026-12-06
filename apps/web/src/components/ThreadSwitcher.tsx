@@ -13,7 +13,7 @@ import { msg, useGT, useMessages } from "gt-react";
 import { MessageSquareIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { useNowMinute } from "../hooks/useNowMinute";
+import { useSnoozeWakeClock } from "./Sidebar.logic";
 import { useArchivedThreadSnapshots } from "../lib/archivedThreadsState";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import {
@@ -168,8 +168,8 @@ function ThreadSwitcherPanel() {
   const projects = useProjects();
   const environmentIds = useConnectedEnvironmentIds();
   const archived = useArchivedThreadSnapshots(environmentIds);
-  const nowMinute = useNowMinute();
-  const now = `${nowMinute}:00.000Z`;
+  // A minute clock would keep a thread snoozed for up to a minute after it wakes.
+  const now = new Date(useSnoozeWakeClock(threads)).toISOString();
   const [query, setQuery] = useState("");
   const [highlightedItemValue, setHighlightedItemValue] = useState<string | null>(null);
   const listRef = useRef<LegendListRef | null>(null);
