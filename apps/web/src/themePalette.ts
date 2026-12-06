@@ -482,25 +482,145 @@ function legacyThemeMode(theme: ThemePreference): ThemeAppearance | null {
   return theme === LEGACY_T3_CHAT_DARK_THEME_ID ? "dark" : null;
 }
 
+// Stock web palette. Mobile keeps T3_CODE_* . Hex matches the :root block in index.css.
+const RETROWAVE_STOCK_THEME_COLORS: Record<ThemeAppearance, Partial<ThemeColors>> = {
+  light: {
+    canvas: "#fbeaf8",
+    chrome: "#fbeaf8",
+    toolbar: "#f3d8f0",
+    toolbarForeground: "#2a1030",
+    toolbarBorder: "#e4b0dc",
+    toolbarControl: "#fff5fc",
+    toolbarControlForeground: "#2a1030",
+    toolbarControlHover: "#f6d4f0",
+    surface: "#fff7fd",
+    surfaceRaised: "#fff0fa",
+    surfaceOverlay: "#fff7fd",
+    text: "#2a1030",
+    textMuted: "#7a4574",
+    border: "#e0a8d8",
+    input: "#d9a0d4",
+    focus: "#0b8eae",
+    accent: "#c40088",
+    accentForeground: "#fff7fd",
+    secondary: "#f6d4f0",
+    secondaryForeground: "#2a1030",
+    muted: "#f3d8f0",
+    mutedForeground: "#7a4574",
+    placeholder: "#8d5a86",
+    secondaryLabel: "#7a4574",
+    iconMuted: "#8a5884",
+    error: "#e11d48",
+    errorForeground: "#9f1239",
+    errorSurface: "#fde2e8",
+    warning: "#d97706",
+    warningForeground: "#92400e",
+    warningSurface: "#fde8c4",
+    update: "#c40088",
+    updateForeground: "#9d0c72",
+    updateSurface: "#f8d0ee",
+    accentSurface: "#f6d4f0",
+    accentSurfaceForeground: "#2a1030",
+    messageSurface: "#f3c8ec",
+    messageForeground: "#2a1030",
+    messageAction: "#0a6480",
+    messageActionForeground: "#f4feff",
+    messageActionHover: "#08586e",
+    codeBackground: "#fff7fd",
+    codeForeground: "#2a1030",
+    sidebar: "#f0d0ea",
+    sidebarForeground: "#2a1030",
+    sidebarMutedForeground: "#7a4574",
+    sidebarControlSurface: "#e8c4e4",
+    sidebarRowHover: "#fbeaf8",
+    sidebarRowActive: "#fff7fd",
+    sidebarRowSelected: "#fff7fd",
+    sidebarBorder: "#e4b0dc",
+    terminalBackground: "#fbeaf8",
+    terminalForeground: "#2a1030",
+    terminalCursor: "#2a1030",
+    terminalSelection: "#e8c4e4",
+    terminalScrollbar: "#e0a8d8",
+    terminalScrollbarHover: "#d9a0d4",
+  },
+  dark: {
+    canvas: "#120818",
+    chrome: "#120818",
+    toolbar: "#1a0a28",
+    toolbarForeground: "#f6e8ff",
+    toolbarBorder: "#6a3488",
+    toolbarControl: "#2a1240",
+    toolbarControlForeground: "#f6e8ff",
+    toolbarControlHover: "#3a1858",
+    surface: "#1e0e30",
+    surfaceRaised: "#261238",
+    surfaceOverlay: "#321848",
+    text: "#f6e8ff",
+    textMuted: "#c4a8d4",
+    border: "#6a3488",
+    input: "#7a44a0",
+    focus: "#2ee9ff",
+    accent: "#ff3ec8",
+    accentForeground: "#1a0824",
+    secondary: "#2a1240",
+    secondaryForeground: "#f6e8ff",
+    muted: "#241036",
+    mutedForeground: "#c4a8d4",
+    placeholder: "#a888c0",
+    secondaryLabel: "#b898cc",
+    iconMuted: "#b898cc",
+    error: "#ff4d6d",
+    errorForeground: "#ffb3c2",
+    errorSurface: "#3a1224",
+    warning: "#ffb020",
+    warningForeground: "#ffd080",
+    warningSurface: "#3a2810",
+    update: "#ff3ec8",
+    updateForeground: "#ff8ad8",
+    updateSurface: "#3a1248",
+    accentSurface: "#3a1858",
+    accentSurfaceForeground: "#f6e8ff",
+    messageSurface: "#2c1248",
+    messageForeground: "#f6e8ff",
+    messageAction: "#2ee9ff",
+    messageActionForeground: "#042028",
+    messageActionHover: "#7af4ff",
+    codeBackground: "#160a22",
+    codeForeground: "#f6e8ff",
+    sidebar: "#0c0614",
+    sidebarForeground: "#f6e8ff",
+    sidebarMutedForeground: "#b898cc",
+    sidebarControlSurface: "#2a1240",
+    sidebarRowHover: "#2c1248",
+    sidebarRowActive: "#3a1858",
+    sidebarRowSelected: "#421c64",
+    sidebarBorder: "#6a3488",
+    terminalBackground: "#0c0614",
+    terminalForeground: "#f6e8ff",
+    terminalCursor: "#2ee9ff",
+    terminalSelection: "#3a2860",
+    terminalScrollbar: "#6a3488",
+    terminalScrollbarHover: "#7a44a0",
+  },
+};
+
 export function getStandardThemeColors(appearance: ThemeAppearance): ThemeColors {
+  const base = appearance === "dark" ? T3_CODE_DARK_THEME_COLORS : T3_CODE_LIGHT_THEME_COLORS;
   if (appearance === "dark") {
     return (standardDarkThemeColors ??= decodeThemeColors({
-      ...T3_CODE_DARK_THEME_COLORS,
-      canvas: "#000000",
+      ...base,
+      ...RETROWAVE_STOCK_THEME_COLORS.dark,
     }));
   }
-  return (standardLightThemeColors ??= decodeThemeColors(T3_CODE_LIGHT_THEME_COLORS));
+  return (standardLightThemeColors ??= decodeThemeColors({
+    ...base,
+    ...RETROWAVE_STOCK_THEME_COLORS.light,
+  }));
 }
-
-// index.css paints the light bubble a step darker than the shared palette mobile uses.
-const STANDARD_WEB_PAINTED_COLORS: Record<ThemeAppearance, Partial<ThemeColors>> = {
-  light: { messageSurface: "#ebebed" },
-  dark: { canvas: "#000000", messageSurface: "#1e1e1e" },
-};
 
 /** The standard theme as index.css paints it, for solves that measure the page. */
 function getStandardPaintedThemeColors(appearance: ThemeAppearance): ThemeColors {
-  return { ...getStandardThemeColors(appearance), ...STANDARD_WEB_PAINTED_COLORS[appearance] };
+  return getStandardThemeColors(appearance);
 }
 
 type ThemeRgbColor = {
