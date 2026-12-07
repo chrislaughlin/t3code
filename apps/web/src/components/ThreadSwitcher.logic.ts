@@ -1,3 +1,8 @@
+import {
+  resolveThreadListStatus,
+  type ThreadListStatusInput,
+} from "@t3tools/client-runtime/state/thread-status";
+
 export const THREAD_SWITCHER_SECTIONS = ["working", "settled", "archived", "snoozed"] as const;
 
 export type ThreadSwitcherSection = (typeof THREAD_SWITCHER_SECTIONS)[number];
@@ -19,6 +24,16 @@ export function threadSwitcherSection(flags: ThreadSwitcherSectionFlags): Thread
   if (flags.snoozed) return "snoozed";
   if (flags.settled) return "settled";
   return "working";
+}
+
+/** The agent is mid-run. A thread merely sitting on the working shelf is not. */
+export function threadSwitcherInProgress(
+  thread: ThreadListStatusInput,
+  section: ThreadSwitcherSection,
+): boolean {
+  if (section === "archived") return false;
+  const status = resolveThreadListStatus(thread);
+  return status === "working" || status === "preparing";
 }
 
 export interface ThreadSwitcherGroup {

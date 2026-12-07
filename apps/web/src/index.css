@@ -235,6 +235,10 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
      compositor updates discrete frames instead of every vsync. */
   --animate-status-pulse: status-pulse 2s infinite;
   --animate-status-ping: status-ping 2s infinite;
+  /* Switcher in-progress glow. Opacity only, sine in-out (easings.net
+     easeInOutSine). It mounts only while the switcher is open, so it is not
+     duty-cycled like the always-on status LED. */
+  --animate-thread-live: thread-live 2.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
   /* Stash pulses hold a highlight for 1.2s; the row then eases back over 200ms, the count snaps.
      The row alternates two identical keyframes so each stash restarts it without a remount. */
   --animate-stash-pulse-row: stash-pulse-row 1400ms;
@@ -261,6 +265,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-diff-deletion-foreground: var(--diff-deletion-foreground);
   --color-info-foreground: var(--info-foreground);
   --color-info: var(--info);
+  --color-thread-live: var(--thread-live);
   --color-guest: var(--guest);
   --color-guest-foreground: var(--guest-foreground);
   --color-guest-surface: var(--guest-surface);
@@ -358,6 +363,15 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
       opacity: 1;
     }
   }
+  @keyframes thread-live {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
   @keyframes step-in {
     from {
       opacity: 0;
@@ -394,6 +408,14 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
       scale: 2;
     }
   }
+}
+
+@utility thread-live-glow {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--thread-live) 85%, transparent) 0%,
+    transparent 72%
+  );
 }
 
 @utility surface-glass {
@@ -1241,6 +1263,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --destructive-foreground: var(--error-foreground);
   --info: var(--color-blue-500);
   --info-foreground: var(--color-blue-700);
+  --thread-live: var(--info);
   /* Read aloud: a soft wash on the block being read and a strong one on the spoken word. */
   --read-aloud-block: color-mix(in srgb, var(--info) 9%, transparent);
   --read-aloud-word: color-mix(in srgb, var(--info) 32%, transparent);
@@ -1313,6 +1336,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --border: #6a3488;
     --input: #7a44a0;
     --ring: #2ee9ff;
+    --thread-live: color-mix(in srgb, var(--info) 40%, white);
     --info-foreground: var(--color-blue-400);
     --read-aloud-block: color-mix(in srgb, var(--info) 22%, transparent);
     --read-aloud-word: color-mix(in srgb, var(--info) 55%, transparent);

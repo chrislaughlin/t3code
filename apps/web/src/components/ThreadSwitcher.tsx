@@ -11,8 +11,9 @@ import { useNavigate } from "@tanstack/react-router";
 import type { LegendListRef } from "@legendapp/list/react";
 import { msg, useGT, useMessages } from "gt-react";
 import { MessageSquareIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type AnimationEvent } from "react";
 
+import { cn } from "../lib/utils";
 import { useSnoozeWakeClock } from "./Sidebar.logic";
 import { useArchivedThreadSnapshots } from "../lib/archivedThreadsState";
 import { primaryServerKeybindingsAtom } from "../state/server";
@@ -43,6 +44,7 @@ import {
 import { CommandDialog, CommandDialogPopup } from "./ui/command";
 import {
   groupThreadSwitcherEntries,
+  threadSwitcherInProgress,
   threadSwitcherSection,
   type ThreadSwitcherEntry,
 } from "./ThreadSwitcher.logic";
@@ -61,6 +63,36 @@ interface SwitcherRow {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
   readonly projectTitle: string | null;
+  readonly inProgress: boolean;
+}
+
+function alignThreadLive(event: AnimationEvent<HTMLSpanElement>) {
+  if (event.animationName !== "thread-live") return;
+  for (const animation of event.currentTarget.getAnimations()) {
+    if ("animationName" in animation && animation.animationName === "thread-live") {
+      animation.startTime = 0;
+    }
+  }
+}
+
+function ThreadSwitcherIcon({ inProgress, label }: { inProgress: boolean; label: string }) {
+  return (
+    <span className="relative grid size-4 shrink-0 place-items-center">
+      {inProgress ? (
+        <span
+          aria-hidden
+          data-thread-in-progress=""
+          className="pointer-events-none absolute inset-[-6px] rounded-full opacity-80 thread-live-glow motion-safe:animate-thread-live"
+          onAnimationStart={alignThreadLive}
+        />
+      ) : null}
+      <MessageSquareIcon
+        aria-hidden
+        className={cn("relative size-4", inProgress ? "text-thread-live" : "text-icon-muted")}
+      />
+      {inProgress ? <span className="sr-only">{label}</span> : null}
+    </span>
+  );
 }
 
 function threadKey(thread: Pick<EnvironmentThreadShell, "environmentId" | "id">): string {
@@ -92,20 +124,22 @@ function collectSwitcherRows(input: {
     const key = threadKey(thread);
     if (seen.has(key)) return;
     seen.add(key);
+    const section = threadSwitcherSection({
+      archived: archived || thread.archivedAt !== null,
+      snoozed: snoozed.has(key),
+      settled: settled.has(key),
+    });
     rows.push({
       entry: {
         key,
         title: thread.title.trim() || input.untitled,
-        section: threadSwitcherSection({
-          archived: archived || thread.archivedAt !== null,
-          snoozed: snoozed.has(key),
-          settled: settled.has(key),
-        }),
+        section,
       },
       environmentId: thread.environmentId,
       threadId: thread.id,
       projectTitle:
         input.projectTitleByKey.get(`${thread.environmentId}:${thread.projectId}`) ?? null,
+      inProgress: threadSwitcherInProgress(thread, section),
     });
   };
   for (const thread of [
@@ -202,7 +236,9 @@ function ThreadSwitcherPanel() {
         searchTerms: [entry.title],
         title: entry.title,
         ...(row.projectTitle ? { description: row.projectTitle } : {}),
-        icon: <MessageSquareIcon className="size-4 text-icon-muted" />,
+        icon: (
+          <ThreadSwitcherIcon inProgress={row.inProgress} label={messages(SECTION_LABEL.working)} />
+        ),
         run: async () => {
           await navigate({
             to: "/$environmentId/$threadId",
