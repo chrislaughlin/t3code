@@ -2804,8 +2804,8 @@ export function resolvePackageManagerUserAgent(packageManager: string): string {
 
 export function resolveDesktopProductName(version: string): string {
   return resolveDesktopUpdateChannel(version) === "nightly"
-    ? "Vide Code (Nightly)"
-    : (desktopPackageJson.productName ?? "Vide Code");
+    ? "Vibe Code (Nightly)"
+    : (desktopPackageJson.productName ?? "Vibe Code");
 }
 
 export const createBuildConfig = Effect.fn("createBuildConfig")(function* (

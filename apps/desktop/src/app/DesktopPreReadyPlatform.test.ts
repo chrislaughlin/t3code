@@ -128,7 +128,7 @@ describe("DesktopPreReadyPlatform", () => {
         assert.equal(identity.desktopName, "com.videcode.VideCode.desktop");
         assert.include(identity.desktopEntry ?? "", "Exec=/xdg/com.videcode.VideCode/open-url %U");
         assert.include(identity.handler ?? "", "app='/Applications/current.AppImage'");
-        assert.include(identity.desktopEntry ?? "", "Name=Vide Code (Beta)");
+        assert.include(identity.desktopEntry ?? "", "Name=Vibe Code (Beta)");
         assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/videcode;");
         assert.include(
           identity.desktopEntry ?? "",

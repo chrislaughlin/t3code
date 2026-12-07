@@ -24,7 +24,7 @@ checks.push({
 const desktopEnv = read("apps/desktop/src/app/DesktopEnvironment.ts");
 checks.push({
   name: "desktop APP_BASE_NAME",
-  ok: desktopEnv.includes('APP_BASE_NAME = "Vide Code"'),
+  ok: desktopEnv.includes('APP_BASE_NAME = "Vibe Code"'),
 });
 checks.push({
   name: "desktop appUserModelId",
@@ -34,7 +34,7 @@ checks.push({
 const branding = read("apps/web/src/branding.ts");
 checks.push({
   name: "web APP_BASE_NAME",
-  ok: branding.includes('"Vide Code"'),
+  ok: branding.includes('"Vibe Code"'),
 });
 checks.push({
   name: "download URL",
