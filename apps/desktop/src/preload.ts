@@ -7,6 +7,7 @@ import type {
   DesktopPreviewRecordingInputEvent,
   DesktopPreviewTabState,
   DesktopSnapShotEvent,
+  DesktopTitleBarResourceStats,
 } from "@t3tools/contracts";
 import { exposeClerkBridge } from "@clerk/electron/preload";
 import { contextBridge, ipcRenderer, webFrame, webUtils } from "electron";
@@ -129,6 +130,24 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     const handler = () => listener();
     ipcRenderer.on(IpcChannels.SET_NOTIFICATION_BADGE_CHANNEL, handler);
     return () => ipcRenderer.removeListener(IpcChannels.SET_NOTIFICATION_BADGE_CHANNEL, handler);
+  },
+  getTitleBarResourceStats: () =>
+    ipcRenderer.invoke(IpcChannels.GET_TITLE_BAR_RESOURCE_STATS_CHANNEL, undefined),
+  setTitleBarResourceStatsDemand: (enabled) =>
+    ipcRenderer.invoke(IpcChannels.SET_TITLE_BAR_RESOURCE_STATS_DEMAND_CHANNEL, { enabled }),
+  onTitleBarResourceStats: (listener) => {
+    const handler = (_event: Electron.IpcRendererEvent, stats: unknown) => {
+      if (
+        typeof stats === "object" &&
+        stats !== null &&
+        "sampledAtUnixMs" in stats &&
+        "electronAggregate" in stats
+      ) {
+        listener(stats as DesktopTitleBarResourceStats);
+      }
+    };
+    ipcRenderer.on(IpcChannels.TITLE_BAR_RESOURCE_STATS_CHANNEL, handler);
+    return () => ipcRenderer.removeListener(IpcChannels.TITLE_BAR_RESOURCE_STATS_CHANNEL, handler);
   },
   onTrackpadScrollBegin: (listener) => {
     const handler = () => listener();

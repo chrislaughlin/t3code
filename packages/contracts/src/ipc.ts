@@ -21,6 +21,12 @@ import type {
   DesktopAppActivationRequest,
   DesktopAppActivationResponse,
 } from "./desktopAppActivation.ts";
+import type { DesktopElectronAggregate } from "./resourceTelemetry.ts";
+
+export interface DesktopTitleBarResourceStats {
+  readonly sampledAtUnixMs: number;
+  readonly electronAggregate: DesktopElectronAggregate;
+}
 
 export interface ContextMenuItem<T extends string = string> {
   id: T;
@@ -1133,6 +1139,10 @@ export interface DesktopBridge {
   restartAudioService?: () => Promise<boolean>;
   setNotificationBadge: (badge: { count: number; image: string | null }) => Promise<void>;
   onNotificationBadgeClear: (listener: () => void) => () => void;
+  /** Latest Electron process aggregate for the desktop title bar; null until the first sample. */
+  getTitleBarResourceStats?: () => Promise<DesktopTitleBarResourceStats | null>;
+  setTitleBarResourceStatsDemand?: (enabled: boolean) => Promise<void>;
+  onTitleBarResourceStats?: (listener: (stats: DesktopTitleBarResourceStats) => void) => () => void;
   onTrackpadScrollBegin: (listener: () => void) => () => void;
   onTrackpadScrollEnd: (listener: () => void) => () => void;
   /**

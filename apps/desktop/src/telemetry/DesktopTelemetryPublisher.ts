@@ -1,5 +1,6 @@
 import {
   DesktopHostTelemetryMessage,
+  type DesktopElectronAggregate,
   type DesktopHostTelemetrySnapshot,
   type DesktopTelemetryControlMessage,
   type DesktopTelemetryCancelDesktopUpdate,
@@ -29,9 +30,30 @@ import * as DesktopShellEnvironment from "../shell/DesktopShellEnvironment.ts";
 const LIVE_SAMPLE_INTERVAL = Duration.seconds(1);
 const BATTERY_SAMPLE_INTERVAL = Duration.seconds(5);
 const CONSTRAINED_SAMPLE_INTERVAL = Duration.seconds(15);
+const TITLE_BAR_ACTIVE_INTERVAL = Duration.seconds(5);
 const DEFAULT_HOST_POWER_ACTIVE_INTERVAL = Duration.seconds(30);
 const DEFAULT_HOST_POWER_IDLE_INTERVAL = Duration.minutes(2);
 const IDLE_THRESHOLD_SECONDS = 60;
+
+/** @internal */
+export function sumElectronAggregate(
+  metrics: ReadonlyArray<{
+    readonly cpu: { readonly percentCPUUsage: number };
+    readonly memory: { readonly workingSetSize: number };
+  }>,
+): DesktopElectronAggregate {
+  let cpuPercent = 0;
+  let workingSetBytes = 0;
+  for (const metric of metrics) {
+    cpuPercent += metric.cpu.percentCPUUsage;
+    workingSetBytes += Math.max(0, Math.round(metric.memory.workingSetSize * 1024));
+  }
+  return {
+    cpuPercent,
+    workingSetBytes,
+    processCount: metrics.length,
+  };
+}
 const encodeMessage = Schema.encodeSync(Schema.fromJsonString(DesktopHostTelemetryMessage));
 const textEncoder = new TextEncoder();
 
@@ -65,6 +87,7 @@ export class DesktopTelemetryPublisher extends Context.Service<
     readonly latest: Effect.Effect<Option.Option<DesktopHostTelemetrySnapshot>>;
     readonly changes: Stream.Stream<DesktopHostTelemetrySnapshot>;
     readonly encoded: Stream.Stream<Uint8Array>;
+    readonly setTitleBarDemand: (enabled: boolean) => Effect.Effect<void>;
     readonly handleControlForSource: (
       sourceId: string,
       message: DesktopTelemetryControlMessage,
@@ -123,12 +146,14 @@ function updatePowerState(state: PowerState, event: PowerEvent): PowerState {
 function sampleInterval(
   power: PowerState,
   diagnosticsDemand: boolean,
+  titleBarDemand: boolean,
   hostPowerIntervals: HostPowerIntervals,
 ): Duration.Duration {
   if (!diagnosticsDemand) {
-    return power.suspended || power.locked === "true" || power.idle === "true"
-      ? hostPowerIntervals.idle
-      : hostPowerIntervals.active;
+    if (power.suspended || power.locked === "true" || power.idle === "true") {
+      return hostPowerIntervals.idle;
+    }
+    return titleBarDemand ? TITLE_BAR_ACTIVE_INTERVAL : hostPowerIntervals.active;
   }
   if (
     power.suspended ||
@@ -169,6 +194,7 @@ export const make = Effect.fn("desktop.telemetryPublisher.make")(function* () {
   const powerEvents = yield* Queue.unbounded<PowerEvent>();
   const sampleTriggers = yield* Queue.sliding<void>(1);
   const diagnosticsDemandSources = yield* Ref.make<ReadonlySet<string>>(new Set());
+  const titleBarDemand = yield* Ref.make(false);
   const latest = yield* Ref.make(Option.none<DesktopHostTelemetrySnapshot>());
   const changes = yield* PubSub.sliding<DesktopHostTelemetrySnapshot>(8);
   const sequence = yield* Ref.make(0);
@@ -255,6 +281,7 @@ export const make = Effect.fn("desktop.telemetryPublisher.make")(function* () {
           return [next, next] as const;
         });
         const nextSequence = yield* Ref.modify(sequence, (current) => [current + 1, current + 1]);
+        const electronAggregate = sumElectronAggregate(metrics);
         const snapshot: DesktopHostTelemetrySnapshot = {
           version: 1,
           type: "desktopTelemetry",
@@ -274,6 +301,7 @@ export const make = Effect.fn("desktop.telemetryPublisher.make")(function* () {
             updatedAt: sampledAt,
           },
           speedLimitPercent: observedPower.speedLimitPercent,
+          electronAggregate,
           electronProcesses: (demand ? metrics : []).map((metric) => ({
             pid: metric.pid,
             creationTimeMs: Math.max(0, Math.round(metric.creationTime)),
@@ -305,19 +333,31 @@ export const make = Effect.fn("desktop.telemetryPublisher.make")(function* () {
   yield* Effect.gen(function* () {
     yield* sampleOnce(false);
     while (true) {
-      const [currentPower, demand, intervals] = yield* Effect.all([
+      const [currentPower, demand, titleBar, intervals] = yield* Effect.all([
         Ref.get(powerState),
         Ref.get(diagnosticsDemandSources).pipe(Effect.map((sources) => sources.size > 0)),
+        Ref.get(titleBarDemand),
         Ref.get(hostPowerIntervals),
       ]);
       // @effect-diagnostics-next-line raceFirstWithSleepToTimeout:off - races a trigger queue against the interval; both arms are real outcomes, not a timeout
       const allowSuspendRecovery = yield* Effect.raceFirst(
         Queue.take(sampleTriggers).pipe(Effect.as(false)),
-        Effect.sleep(sampleInterval(currentPower, demand, intervals)).pipe(Effect.as(true)),
+        Effect.sleep(sampleInterval(currentPower, demand, titleBar, intervals)).pipe(
+          Effect.as(true),
+        ),
       );
       yield* sampleOnce(allowSuspendRecovery);
     }
   }).pipe(Effect.forkScoped);
+
+  const setTitleBarDemand: DesktopTelemetryPublisher["Service"]["setTitleBarDemand"] = (enabled) =>
+    Ref.getAndSet(titleBarDemand, enabled).pipe(
+      Effect.flatMap((previous) =>
+        previous === enabled
+          ? Effect.void
+          : Queue.offer(sampleTriggers, undefined).pipe(Effect.asVoid),
+      ),
+    );
 
   const handleControlForSource: DesktopTelemetryPublisher["Service"]["handleControlForSource"] = (
     sourceId,
@@ -419,6 +459,7 @@ export const make = Effect.fn("desktop.telemetryPublisher.make")(function* () {
     latest: Ref.get(latest),
     changes: Stream.fromPubSub(changes),
     encoded,
+    setTitleBarDemand,
     handleControlForSource,
     removeControlSource,
     publishUpdateReport,

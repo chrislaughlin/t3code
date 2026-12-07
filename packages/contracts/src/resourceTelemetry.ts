@@ -386,6 +386,14 @@ export const DesktopElectronProcessMetric = Schema.Struct({
 });
 export type DesktopElectronProcessMetric = typeof DesktopElectronProcessMetric.Type;
 
+/** Sum of Electron `getAppMetrics` without the per-process table. */
+export const DesktopElectronAggregate = Schema.Struct({
+  cpuPercent: Schema.Number,
+  workingSetBytes: NonNegativeInt,
+  processCount: NonNegativeInt,
+});
+export type DesktopElectronAggregate = typeof DesktopElectronAggregate.Type;
+
 const DesktopHostPowerSnapshot = Schema.Struct({
   ...HostPowerSnapshot.fields,
   updatedAt: Schema.DateTimeUtcFromString,
@@ -399,9 +407,30 @@ export const DesktopHostTelemetrySnapshot = Schema.Struct({
   electronPid: PositiveInt,
   power: DesktopHostPowerSnapshot,
   speedLimitPercent: Schema.OptionFromNullOr(Schema.Number),
+  /** Always present; cheaper than shipping `electronProcesses` every tick. */
+  electronAggregate: DesktopElectronAggregate,
   electronProcesses: Schema.Array(DesktopElectronProcessMetric),
 });
 export type DesktopHostTelemetrySnapshot = typeof DesktopHostTelemetrySnapshot.Type;
+
+/** Current thread agent tree for the desktop title bar. */
+export const TitleBarThreadResourceStats = Schema.Struct({
+  agent: TrimmedNonEmptyString,
+  cpuPercent: Schema.Number,
+  rssBytes: NonNegativeInt,
+});
+export type TitleBarThreadResourceStats = typeof TitleBarThreadResourceStats.Type;
+
+export const TitleBarResourceStats = Schema.Struct({
+  sampledAt: NonNegativeInt,
+  thread: Schema.NullOr(TitleBarThreadResourceStats),
+});
+export type TitleBarResourceStats = typeof TitleBarResourceStats.Type;
+
+export const TitleBarResourceStatsInput = Schema.Struct({
+  threadId: ThreadId,
+});
+export type TitleBarResourceStatsInput = typeof TitleBarResourceStatsInput.Type;
 
 export const DesktopHostTelemetryHello = Schema.Struct({
   version: Schema.Literal(1),

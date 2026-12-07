@@ -428,6 +428,10 @@
       "types": "./src/AgentScope.ts",
       "import": "./src/AgentScope.ts"
     },
+    "./ThreadProcessRegistry": {
+      "types": "./src/ThreadProcessRegistry.ts",
+      "import": "./src/ThreadProcessRegistry.ts"
+    },
     "./managedPolicyFile": {
       "types": "./src/managedPolicyFile.ts",
       "import": "./src/managedPolicyFile.ts"

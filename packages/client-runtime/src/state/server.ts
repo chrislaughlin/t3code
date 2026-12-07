@@ -2125,6 +2125,15 @@ export function createServerEnvironmentAtoms<R, E>(
       execute: (input: EnvironmentRpcInput<typeof WS_METHODS.serverGetHostResources>) =>
         request(WS_METHODS.serverGetHostResources, input).pipe(Effect.timeout("5 seconds")),
     }),
+    /** Compact current-thread agent usage for the desktop title bar. */
+    titleBarResourceStats: createEnvironmentQueryAtomFamily(runtime, {
+      label: "environment-data:server:title-bar-resource-stats",
+      idleTtlMs: 0,
+      staleTimeMs: 10_000,
+      refreshIntervalMs: 10_000,
+      execute: (input: EnvironmentRpcInput<typeof WS_METHODS.serverGetTitleBarResourceStats>) =>
+        request(WS_METHODS.serverGetTitleBarResourceStats, input).pipe(Effect.timeout("5 seconds")),
+    }),
     processResourceHistory: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:process-resource-history",
       tag: WS_METHODS.serverGetProcessResourceHistory,

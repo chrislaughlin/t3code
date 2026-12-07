@@ -88,6 +88,11 @@ function desktopSnapshot(
       updatedAt: sampledAt,
     },
     speedLimitPercent: Option.none(),
+    electronAggregate: {
+      cpuPercent: electronProcesses.reduce((sum, process) => sum + process.cpuPercent, 0),
+      workingSetBytes: electronProcesses.reduce((sum, process) => sum + process.workingSetBytes, 0),
+      processCount: electronProcesses.length,
+    },
     electronProcesses: [...electronProcesses],
   };
 }

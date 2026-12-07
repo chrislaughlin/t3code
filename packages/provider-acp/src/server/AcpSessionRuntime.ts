@@ -30,6 +30,7 @@ import type * as EffectAcpSchema from "effect-acp/compat";
 import * as EffectAcpProtocol from "effect-acp/protocol";
 import { resolveSpawnCommand } from "@t3tools/shared/shell";
 import { AgentScope, AgentScopeThreadId, RAISE_OOM_SCORE_LINE } from "@t3tools/shared/AgentScope";
+import { ThreadProcessRegistry } from "@t3tools/shared/ThreadProcessRegistry";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { windowsSystem32Path } from "@t3tools/shared/windowsSystem";
 
@@ -1521,6 +1522,8 @@ export const make = Effect.fn("AcpSessionRuntime.make")(function* (
           });
         });
   const agentScope = yield* AgentScope;
+  const threadProcessRegistry = yield* ThreadProcessRegistry;
+  const agentScopeThreadId = yield* AgentScopeThreadId;
   const scopedLaunch =
     linuxCgroupLease !== undefined || spawnCommand.shell
       ? undefined
@@ -1528,7 +1531,7 @@ export const make = Effect.fn("AcpSessionRuntime.make")(function* (
           command: spawnCommand.command,
           args: spawnCommand.args,
           name: "acp",
-          threadId: yield* AgentScopeThreadId,
+          threadId: agentScopeThreadId,
           env: commandLookupEnv,
         });
   const scopedSpawnCommand =
@@ -1579,6 +1582,18 @@ export const make = Effect.fn("AcpSessionRuntime.make")(function* (
           }),
       ),
     );
+
+  if (agentScopeThreadId !== undefined && Number.isInteger(Number(child.pid))) {
+    const rootPid = Number(child.pid);
+    const startTimeMs = yield* Clock.currentTimeMillis;
+    yield* threadProcessRegistry.register({
+      threadId: agentScopeThreadId,
+      agent: "acp",
+      rootPid,
+      startTimeMs,
+    });
+    yield* Scope.addFinalizer(runtimeScope, threadProcessRegistry.clear(agentScopeThreadId));
+  }
 
   // Detached children can keep stdout open, delaying protocol termination.
   if (scopeUnit !== undefined) {

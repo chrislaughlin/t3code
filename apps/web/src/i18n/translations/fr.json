@@ -23143,5 +23143,8 @@
   "27938eb2d8ff80f7": "Snoozed",
   "2155138acdae213c": "Thread switcher",
   "1540ffbf659dfe1f": "No matching threads.",
-  "731ea918399e076c": "Thread Switcher: Toggle"
+  "731ea918399e076c": "Thread Switcher: Toggle",
+  "4d4b58efc8f758ea": "App is this desktop window’s Electron processes. Thread is the agent process tree for the open chat.",
+  "15608fbeaf8a7820": "App",
+  "c8208d6c5cdb3135": "Thread"
 }

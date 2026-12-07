@@ -59,6 +59,22 @@ function layerElectronApp(
   } satisfies ElectronApp.ElectronApp["Service"]);
 }
 
+describe("sumElectronAggregate", () => {
+  it("sums Electron process metrics into a compact aggregate", () => {
+    assert.deepStrictEqual(
+      DesktopTelemetryPublisher.sumElectronAggregate([
+        { cpu: { percentCPUUsage: 1.25 }, memory: { workingSetSize: 1024 } },
+        { cpu: { percentCPUUsage: 2.5 }, memory: { workingSetSize: 2048 } },
+      ]),
+      {
+        cpuPercent: 3.75,
+        workingSetBytes: 3 * 1024 * 1024,
+        processCount: 2,
+      },
+    );
+  });
+});
+
 describe("DesktopTelemetryPublisher", () => {
   it.effect(
     "forwards shell discovery while a telemetry sample is pending and stops on scope close",

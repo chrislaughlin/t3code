@@ -120,6 +120,11 @@ function desktopSnapshot(): DesktopHostTelemetrySnapshot {
       updatedAt: sampledAt,
     },
     speedLimitPercent: Option.none(),
+    electronAggregate: {
+      cpuPercent: 999,
+      workingSetBytes: 999_999,
+      processCount: 1,
+    },
     electronProcesses: [
       {
         pid: ELECTRON_PID,

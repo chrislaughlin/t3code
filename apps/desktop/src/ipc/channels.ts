@@ -156,4 +156,9 @@ export const COMPLETE_LEGACY_LOCAL_STORAGE_CHANNEL = "desktop:complete-legacy-lo
 
 export const RESTART_AUDIO_SERVICE_CHANNEL = "desktop:restart-audio-service";
 
+export const GET_TITLE_BAR_RESOURCE_STATS_CHANNEL = "desktop:get-title-bar-resource-stats";
+export const SET_TITLE_BAR_RESOURCE_STATS_DEMAND_CHANNEL =
+  "desktop:set-title-bar-resource-stats-demand";
+export const TITLE_BAR_RESOURCE_STATS_CHANNEL = "desktop:title-bar-resource-stats";
+
 export const START_FILE_DRAG_CHANNEL = "desktop:start-file-drag";

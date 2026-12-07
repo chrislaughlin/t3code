@@ -203,6 +203,7 @@ import {
 } from "../../claudeModelOptions.ts";
 import * as ServerConfig from "../../config.ts";
 import { NativeTelemetryClient } from "../../resourceTelemetry/NativeTelemetryClient.ts";
+import { ThreadProcessRegistry } from "@t3tools/shared/ThreadProcessRegistry";
 import * as PortScanner from "../../preview/PortScanner.ts";
 import * as ProcessRunner from "../../processRunner.ts";
 import * as ServerSettings from "../../serverSettings.ts";
@@ -1713,6 +1714,7 @@ export const layerQueryRunner: Layer.Layer<
     const path = yield* Path.Path;
     const { native: nativeEventLogger } = yield* ProviderEventLoggers.ProviderEventLoggers;
     const agentScope = yield* AgentScope;
+    const threadProcessRegistry = yield* ThreadProcessRegistry;
     const providerProcesses = yield* ProviderProcesses.ProviderProcesses;
     const platform = yield* HostProcess.Platform;
     const runFork = Effect.runForkWith(yield* Effect.context<never>());
@@ -1946,14 +1948,34 @@ export const layerQueryRunner: Layer.Layer<
               providerProcesses.register,
               launchChild,
             );
+            const registerRoot = (pid: number) => {
+              runFork(
+                Clock.currentTimeMillis.pipe(
+                  Effect.flatMap((startTimeMs) =>
+                    threadProcessRegistry.register({
+                      threadId: input.threadId,
+                      agent: "claude",
+                      rootPid: pid,
+                      startTimeMs,
+                    }),
+                  ),
+                ),
+              );
+              child.once("exit", () => runFork(threadProcessRegistry.clear(input.threadId)));
+            };
             if (unit === undefined) {
               const track = (pid: number) => {
+                registerRoot(pid);
                 const tracker = trackDescendants(pid, `${CLAUDE_CLI_MARKER_ENV}=${cliId}`);
                 child.once("exit", () => runFork(tracker.stop));
                 descendants = tracker;
               };
               if (child.pid !== undefined) track(child.pid);
               else child.once("spawn", () => child.pid !== undefined && track(child.pid));
+            } else if (child.pid !== undefined) {
+              registerRoot(child.pid);
+            } else {
+              child.once("spawn", () => child.pid !== undefined && registerRoot(child.pid));
             }
             return child;
           }

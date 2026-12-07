@@ -137,6 +137,11 @@ describe("ProcessDiagnostics", () => {
           updatedAt: sampledAt,
         },
         speedLimitPercent: Option.none(),
+        electronAggregate: {
+          cpuPercent: 1.5,
+          workingSetBytes: 2_048,
+          processCount: 1,
+        },
         electronProcesses: [
           {
             pid: CHILD_PID,

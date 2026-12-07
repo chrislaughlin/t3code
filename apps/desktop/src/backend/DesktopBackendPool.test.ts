@@ -183,6 +183,7 @@ function layerPool(
           latest: Effect.succeedNone,
           changes: Stream.empty,
           encoded: Stream.empty,
+          setTitleBarDemand: () => Effect.void,
           handleControlForSource: () => Effect.void,
           removeControlSource: () => Effect.void,
           publishUpdateReport: () => Effect.void,
