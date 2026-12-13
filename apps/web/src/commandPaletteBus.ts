@@ -1,7 +1,11 @@
 import type { EnvironmentId, PullRequestLinkedThreadsResult } from "@t3tools/contracts";
 
 import type { DraftId } from "./composerDraftStore";
-import { dispatchCommandPalette, isCommandPaletteMounted } from "./commandPaletteStore";
+import {
+  dispatchCommandPalette,
+  isCommandPaletteMounted,
+  isCommandPalettePopupMounted,
+} from "./commandPaletteStore";
 
 export interface CommandPaletteLinkedThreads {
   readonly environmentId: EnvironmentId;
@@ -38,10 +42,14 @@ export function openCommandPalette(detail: CommandPaletteOpenDetail = {}): void 
   }
 }
 
-/** True while the command palette or thread switcher is on screen, including its closing animation. */
-export function isCommandPaletteOpen(): boolean {
+/**
+ * True while the palette or thread switcher is on screen, including its closing animation. The
+ * palette opens in the main window only, so it never covers `view` when that is a thread pop-out.
+ */
+export function isCommandPaletteOpen(view?: Window): boolean {
+  if (view !== undefined && view !== window) return false;
   return (
-    typeof document !== "undefined" &&
-    document.querySelector("[data-command-palette], [data-thread-switcher]") !== null
+    isCommandPalettePopupMounted() ||
+    (typeof document !== "undefined" && document.querySelector("[data-thread-switcher]") !== null)
   );
 }

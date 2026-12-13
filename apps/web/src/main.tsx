@@ -5,7 +5,6 @@ import "@fontsource-variable/inter";
 import "./index.css";
 
 import { trackKeyboardLayout } from "./keyboardLayout";
-import { hasCloudPublicConfig } from "./cloud/publicConfig";
 import { isElectron } from "./env";
 import { startAppServices } from "./appInit";
 import { AppRoot } from "./AppRoot";
@@ -19,13 +18,6 @@ const router = startAppServices();
 
 const app = <AppRoot router={router} />;
 
-// Vide Code: never load Clerk / T3 Connect auth shells.
-const managedAuthShellModule = hasCloudPublicConfig()
-  ? isElectron
-    ? import("./components/clerk/ElectronManagedAuthShell")
-    : import("./components/clerk/BrowserManagedAuthShell")
-  : null;
-
 const initialRouteLoad = router.load();
 if (isElectron) {
   // Preload the /_chat route chunk while Electron's root auth check waits on the local server.
@@ -36,22 +28,15 @@ if (isElectron) {
   }
 }
 
-export const startup = Promise.all([
-  managedAuthShellModule?.then((module) => module.default) ?? null,
+// Vide Code never loads Clerk / T3 Connect auth shells.
+export const startup = initialRouteLoad
   // Chained so settings have usually hydrated; English resolves without a chunk load.
-  initialRouteLoad.then(whenLocaleReady),
-])
-  .then(([ManagedAuthShell]) => {
+  .then(whenLocaleReady)
+  .then(() => {
     // Route chunk failures resolve router.load() and surface later through the error boundary.
     if (chunkLoadState.reloadScheduled) return;
     ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-      <React.StrictMode>
-        {ManagedAuthShell && clerkPublishableKey ? (
-          <ManagedAuthShell publishableKey={clerkPublishableKey}>{app}</ManagedAuthShell>
-        ) : (
-          app
-        )}
-      </React.StrictMode>,
+      <React.StrictMode>{app}</React.StrictMode>,
     );
   })
   .catch((error: unknown) => {

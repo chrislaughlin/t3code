@@ -9,7 +9,13 @@ describe("hasCloudPublicConfig", () => {
     vi.stubEnv("VITE_T3CODE_RELAY_URL", "https://relay.example.test");
     vi.stubGlobal("window", {
       location: new URL("https://example.com"),
-      desktopBridge: {},
+      desktopBridge: {
+        connectConfig: {
+          clerkPublishableKey: "pk_test",
+          clerkJwtTemplate: "desktop",
+          relayUrl: "https://relay.example.com",
+        },
+      },
     });
 
     expect(hasCloudPublicConfig()).toBe(false);

@@ -32,6 +32,8 @@ Vide Code runs coding agents on your machine and gives them one interface. It wo
 
 [Download Vide Code](https://github.com/chrislaughlin/t3code/releases) for macOS, Windows, or Linux from this fork’s GitHub Releases.
 
+If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
+
 ### Command line
 
 After a release publishes CLI archives, install or update with the `vide` binary from that release (a `t3` alias is also registered for script compatibility). For development from source, see [docs/operations/00_development.md](./docs/operations/00_development.md).
