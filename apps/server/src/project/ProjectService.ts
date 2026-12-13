@@ -5,6 +5,9 @@ import {
   ProjectId,
   type Project,
   type ProjectCreatePayload,
+  type ProjectFolderImportInput,
+  type ProjectFolderImportResult,
+  type ProjectFolderImportEntry,
   type ProjectTrackedFolder,
   type ProjectUpdatePayload,
   type ProjectSnapshot,
@@ -123,6 +126,7 @@ export class ProjectOperationError extends Schema.TaggedError<ProjectOperationEr
   {
     operation: Schema.Literals([
       "normalize-workspace",
+      "browse-import-folder",
       "read-project",
       "list-projects",
       "list-threads",
@@ -139,7 +143,17 @@ export class ProjectOperationError extends Schema.TaggedError<ProjectOperationEr
   }
 }
 
+class ProjectFolderImportTooLargeError extends Schema.TaggedError<ProjectFolderImportTooLargeError>()(
+  "ProjectFolderImportTooLargeError",
+  { count: Schema.Number },
+) {
+  override get message(): string {
+    return "Choose a folder with at most 2,000 visible entries.";
+  }
+}
+
 export type ProjectServiceError =
+  | ProjectFolderImportTooLargeError
   | ProjectNotFoundError
   | ProjectConflictError
   | ProjectNotEmptyError
@@ -149,6 +163,12 @@ export type ProjectServiceError =
 export class ProjectService extends Context.Service<
   ProjectService,
   {
+    readonly previewFolderImport: (
+      input: ProjectFolderImportInput,
+    ) => Effect.Effect<ProjectFolderImportResult, ProjectServiceError>;
+    readonly importFolder: (
+      input: ProjectFolderImportInput,
+    ) => Effect.Effect<ProjectFolderImportResult, ProjectServiceError>;
     readonly create: (input: ProjectCreateInput) => Effect.Effect<Project, ProjectServiceError>;
     readonly bootstrap: (
       input: ProjectBootstrapInput,
@@ -1011,7 +1031,159 @@ export const make = Effect.gen(function* () {
     },
   );
 
+  const importLock = yield* Semaphore.make(1);
+  const importFailure = (cause: unknown) =>
+    new ProjectOperationError({ operation: "browse-import-folder", cause });
+  const registeredImportFolders = Effect.fn("ProjectService.registeredImportFolders")(function* () {
+    const rows = (yield* listRows).filter((row) => row.deletedAt === null);
+    const roots = yield* Effect.forEach(
+      rows,
+      (row) =>
+        fileSystem.realPath(row.workspaceRoot).pipe(
+          Effect.orElseSucceed(() => row.workspaceRoot),
+          Effect.map(normalizeProjectPathForComparison),
+        ),
+      { concurrency: 8 },
+    );
+    return { names: new Set(rows.map((row) => row.title.toLowerCase())), roots: new Set(roots) };
+  });
+
+  const previewFolderImport: ProjectService["Service"]["previewFolderImport"] = Effect.fn(
+    "ProjectService.previewFolderImport",
+  )(function* (input) {
+    const parentPath = yield* normalizeWorkspaceRoot({ workspaceRoot: input.parentPath });
+    const names = (yield* fileSystem.readDirectory(parentPath).pipe(Effect.mapError(importFailure)))
+      .filter((name) => !name.startsWith("."))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    if (names.length > 2000)
+      return yield* new ProjectFolderImportTooLargeError({ count: names.length });
+    const registered = yield* registeredImportFolders();
+    const candidates = yield* Effect.forEach(
+      names,
+      (name) =>
+        Effect.gen(function* () {
+          const folderPath = path.join(parentPath, name);
+          const entry = { name, path: folderPath, workspaceRoot: folderPath };
+          const stat = yield* fileSystem.stat(folderPath).pipe(Effect.result);
+          if (Result.isFailure(stat))
+            return {
+              ...entry,
+              status: "unavailable",
+              reason: "Cannot read this folder.",
+            } satisfies ProjectFolderImportEntry;
+          if (stat.success.type !== "Directory") return null;
+          const canonical = yield* fileSystem.realPath(folderPath).pipe(Effect.result);
+          if (Result.isFailure(canonical))
+            return {
+              ...entry,
+              status: "unavailable",
+              reason: "Cannot resolve this folder.",
+            } satisfies ProjectFolderImportEntry;
+          const workspaceRoot = canonical.success;
+          if (name.trim() !== name || name.length === 0)
+            return {
+              ...entry,
+              workspaceRoot,
+              status: "unavailable",
+              reason: "Folder names cannot start or end with whitespace.",
+            } satisfies ProjectFolderImportEntry;
+          if (yield* isWorktreeContainer(workspaceRoot))
+            return {
+              ...entry,
+              workspaceRoot,
+              status: "unavailable",
+              reason: "This folder contains worktrees. Select a checkout instead.",
+            } satisfies ProjectFolderImportEntry;
+          return {
+            ...entry,
+            workspaceRoot,
+            status: "ready",
+            reason: null,
+          } satisfies ProjectFolderImportEntry;
+        }),
+      { concurrency: 8 },
+    );
+    const entries: ProjectFolderImportEntry[] = [];
+    for (const candidate of candidates) {
+      if (candidate === null) continue;
+      if (candidate.status !== "ready") {
+        entries.push(candidate);
+        continue;
+      }
+      const nameKey = candidate.name.toLowerCase();
+      const rootKey = normalizeProjectPathForComparison(candidate.workspaceRoot);
+      const reason = registered.names.has(nameKey)
+        ? "A project with this name already exists."
+        : registered.roots.has(rootKey)
+          ? "This folder is already registered or selected."
+          : null;
+      entries.push(reason === null ? candidate : { ...candidate, status: "skipped", reason });
+      if (reason === null) {
+        registered.names.add(nameKey);
+        registered.roots.add(rootKey);
+      }
+    }
+    return { parentPath, entries };
+  });
+
+  const importFolder: ProjectService["Service"]["importFolder"] = Effect.fn(
+    "ProjectService.importFolder",
+  )(function* (input) {
+    const preview = yield* previewFolderImport(input);
+    const entries: ProjectFolderImportEntry[] = [];
+    const registered = yield* registeredImportFolders();
+    for (const selection of input.selections ?? []) {
+      const candidate = preview.entries.find((entry) => entry.path === selection.path);
+      if (!candidate || candidate.workspaceRoot !== selection.workspaceRoot) {
+        entries.push({
+          name: path.basename(selection.path),
+          path: selection.path,
+          workspaceRoot: selection.workspaceRoot,
+          status: "failed",
+          reason: "The folder changed or is no longer available. Preview it again.",
+        });
+        continue;
+      }
+      if (candidate.status !== "ready") {
+        entries.push(candidate);
+        continue;
+      }
+      if (
+        registered.names.has(candidate.name.toLowerCase()) ||
+        registered.roots.has(normalizeProjectPathForComparison(candidate.workspaceRoot))
+      ) {
+        entries.push({ ...candidate, status: "skipped", reason: "This project already exists." });
+        continue;
+      }
+      const result = yield* Effect.gen(function* () {
+        const projectId = yield* idAllocator.allocate.project({ fixtureName: candidate.path });
+        const commandId = yield* idAllocator.allocate.command({
+          fixtureName: candidate.path,
+          commandName: "import-folder",
+        });
+        return yield* create({
+          projectId,
+          commandId,
+          title: candidate.name,
+          workspaceRoot: candidate.workspaceRoot,
+        });
+      }).pipe(Effect.result);
+      if (Result.isSuccess(result)) {
+        registered.names.add(candidate.name.toLowerCase());
+        registered.roots.add(normalizeProjectPathForComparison(candidate.workspaceRoot));
+      }
+      entries.push(
+        Result.isSuccess(result)
+          ? { ...candidate, status: "added" }
+          : { ...candidate, status: "failed", reason: result.failure.message },
+      );
+    }
+    return { parentPath: preview.parentPath, entries };
+  }, importLock.withPermit);
+
   return ProjectService.of({
+    previewFolderImport,
+    importFolder,
     create,
     bootstrap,
     update,

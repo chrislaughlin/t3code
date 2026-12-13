@@ -1,3 +1,5 @@
+import type { ProjectFolderImportResult } from "@t3tools/contracts";
+import { ProjectFolderImport } from "./ProjectFolderImport";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { m, type MessageResolver } from "../i18n/messages";
@@ -666,6 +668,17 @@ function OpenCommandPaletteDialog(props: {
   const [addProjectEnvironmentId, setAddProjectEnvironmentId] = useState<EnvironmentId | null>(
     null,
   );
+  const [importingFolders, setImportingFolders] = useState(false);
+  const [folderImportPreview, setFolderImportPreview] = useState<{
+    environmentId: EnvironmentId;
+    result: ProjectFolderImportResult;
+  } | null>(null);
+  const previewFolderImport = useAtomCommand(projectEnvironment.previewFolderImport, {
+    reportFailure: false,
+  });
+  const canImportFolders = useAtomValue(
+    projectEnvironment.importFolder.permissionAtom(addProjectEnvironmentId),
+  );
   const [isPickingProjectFolder, setIsPickingProjectFolder] = useState(false);
   const [addProjectCloneFlow, setAddProjectCloneFlow] = useState<AddProjectCloneFlow | null>(null);
   const [newProjectFlow, setNewProjectFlow] = useState<{
@@ -1210,6 +1223,8 @@ function OpenCommandPaletteDialog(props: {
     setIsRemoteProjectLookingUp(false);
     setAddProjectCloneFlow(null);
     setNewProjectFlow(null);
+    setImportingFolders(false);
+    setFolderImportPreview(null);
     if (viewStack.length <= 1) {
       setAddProjectEnvironmentId(null);
     } else if (newProjectFlow?.sourcesEnvironmentId) {
@@ -1329,6 +1344,22 @@ function OpenCommandPaletteDialog(props: {
         },
       },
     ];
+
+    if (window.desktopBridge !== undefined) {
+      sourceItems.push({
+        kind: "action",
+        value: `action:add-project:${environmentId}:folders`,
+        searchTerms: ["all", "bulk", "import", "folders", "projects"],
+        title: gt`Add projects from folder`,
+        description: gt`Add each folder inside a parent folder as a project`,
+        icon: <FolderPlusIcon className={ITEM_ICON_CLASS} />,
+        keepOpen: true,
+        run: async () => {
+          await startAddProjectBrowse(environmentId);
+          setImportingFolders(true);
+        },
+      });
+    }
 
     if (newProjectsRootFor(environmentId) !== null) {
       sourceItems.unshift({
@@ -1632,7 +1663,7 @@ function OpenCommandPaletteDialog(props: {
       value: "action:triage",
       searchTerms: ["triage", "bug", "issue", "report", "broken", "debug", "help", "support"],
       title: gt`Triage an issue`,
-      description: gt`An agent investigates a Vide Code problem and helps file an issue`,
+      description: gt`An agent investigates a Vibe Code problem and helps file an issue`,
       icon: <BugIcon className={ITEM_ICON_CLASS} />,
       run: () => startTriage(triageEnvironmentId),
     });
@@ -2043,7 +2074,7 @@ function OpenCommandPaletteDialog(props: {
       "openclaw",
       "hermes",
     ],
-    title: gt`Use Vide Code in another app (MCP)`,
+    title: gt`Use Vibe Code in another app (MCP)`,
     icon: <PlugIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       openUseInAnotherApp(
@@ -2493,12 +2524,42 @@ function OpenCommandPaletteDialog(props: {
     closeProjectView();
   };
 
+  const previewImportFolder = async (rawCwd: string, environmentId: EnvironmentId) => {
+    if (workspaceFolderSubmitting.current) return;
+    workspaceFolderSubmitting.current = true;
+    setWorkspaceFolderPending(true);
+    setWorkspaceFolderError(null);
+    const isCurrent = captureProjectViewCurrent();
+    const result = await previewFolderImport({ environmentId, input: { parentPath: rawCwd } });
+    workspaceFolderSubmitting.current = false;
+    setWorkspaceFolderPending(false);
+    if (!isCurrent()) return;
+    if (result._tag === "Failure") {
+      setWorkspaceFolderError(
+        thrownErrorMessage(squashAtomCommandFailure(result), m) ?? gt`Could not read this folder.`,
+      );
+      return;
+    }
+    setFolderImportPreview({ environmentId, result: result.value });
+  };
+
   const submitBrowseFolder = async (
     rawCwd: string,
     closeProjectView?: () => void,
     pathSource: "typed" | "picked" = "typed",
   ) => {
     if (!browseEnvironmentId) return;
+    if (importingFolders) {
+      await previewImportFolder(
+        resolveProjectPathForDispatch(
+          rawCwd,
+          currentProjectCwdForBrowse,
+          browseEnvironmentPlatform,
+        ),
+        browseEnvironmentId,
+      );
+      return;
+    }
     if (workspaceFolder !== null) {
       if (workspaceFolderSubmitting.current || !rawCwd.trim()) return;
       const path = resolveProjectPathForDispatch(
@@ -3062,11 +3123,13 @@ function OpenCommandPaletteDialog(props: {
     isBrowsing &&
     !relativePathNeedsActiveProject &&
     canCreateProject &&
+    (!importingFolders || (canImportFolders && !workspaceFolderPending)) &&
     (workspaceFolder === null || (!workspaceFolderPending && query.trim().length > 0)) &&
     (!isCloneDestinationStep || canCloneProject) &&
     canCreateProjectInEnvironment(browseEnvironment?.connection.phase);
   const willCreateProjectPath =
     workspaceFolder === null &&
+    !importingFolders &&
     canSubmitBrowsePath &&
     !isBrowsePending &&
     browseAccessError === null &&
@@ -3075,8 +3138,11 @@ function OpenCommandPaletteDialog(props: {
     (hasTrailingPathSeparator(query) ? !browseResult : exactBrowseEntry === null);
   const useMetaForMod = isMacPlatform(navigator.platform);
   const submitModifierLabel = useMetaForMod ? "\u2318" : "Ctrl";
-  const submitActionLabel =
-    workspaceFolder !== null
+  const submitActionLabel = importingFolders
+    ? workspaceFolderPending
+      ? gt`Reading folders…`
+      : gt`Review projects`
+    : workspaceFolder !== null
       ? gt`Use folder`
       : isCloneDestinationStep
         ? willCreateProjectPath
@@ -3375,7 +3441,7 @@ function OpenCommandPaletteDialog(props: {
     const paletteAtPick = useCommandPaletteStore.getState();
     const flowGeneration = cloneLookupGeneration.current;
     const folderSelectionIsStale = () =>
-      (addProjectCloneFlow?.step === "confirm" || workspaceFolder !== null) &&
+      (importingFolders || addProjectCloneFlow?.step === "confirm" || workspaceFolder !== null) &&
       (useCommandPaletteStore.getState() !== paletteAtPick ||
         cloneLookupGeneration.current !== flowGeneration);
 
@@ -3485,6 +3551,10 @@ function OpenCommandPaletteDialog(props: {
             caseSensitive: true,
           }),
         );
+        return;
+      }
+      if (importingFolders) {
+        await previewImportFolder(selection.linuxPath, selection.environmentId);
         return;
       }
       await handleAddProjectForEnvironment(
@@ -3608,6 +3678,17 @@ function OpenCommandPaletteDialog(props: {
       <T>Searching messages…</T>
     </span>
   ) : null;
+
+  if (folderImportPreview !== null) {
+    return (
+      <ProjectFolderImport
+        environmentId={folderImportPreview.environmentId}
+        preview={folderImportPreview.result}
+        onBack={() => setFolderImportPreview(null)}
+        onDone={() => setOpen(false)}
+      />
+    );
+  }
 
   return (
     <CommandPaletteContent

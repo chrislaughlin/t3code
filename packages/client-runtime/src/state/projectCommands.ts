@@ -223,6 +223,16 @@ export function createProjectEnvironmentAtoms<R, E>(
       scheduler: projectScheduler,
       concurrency: { mode: "serial", key: ({ environmentId }) => environmentId },
     }),
+    previewFolderImport: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:projects:preview-folder-import",
+      tag: WS_METHODS.projectsPreviewFolderImport,
+    }),
+    importFolder: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:projects:import-folder",
+      tag: WS_METHODS.projectsImportFolder,
+      scheduler: projectScheduler,
+      concurrency: { mode: "serial", key: ({ environmentId }) => environmentId },
+    }),
     createNew: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:projects:create-new",
       tag: WS_METHODS.projectsCreateNew,

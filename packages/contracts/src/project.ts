@@ -618,3 +618,30 @@ export class ProjectWriteFileError extends Schema.TaggedError<ProjectWriteFileEr
     } as any);
   }
 }
+
+export const ProjectFolderImportEntry = Schema.Struct({
+  name: Schema.String,
+  path: Schema.String,
+  workspaceRoot: Schema.String,
+  status: Schema.Literals(["ready", "skipped", "unavailable", "added", "failed"]),
+  reason: Schema.NullOr(Schema.String),
+});
+export type ProjectFolderImportEntry = typeof ProjectFolderImportEntry.Type;
+
+export const ProjectFolderImportInput = Schema.Struct({
+  parentPath: TrimmedNonEmptyString,
+  selections: Schema.optional(
+    Schema.Array(
+      Schema.Struct({
+        path: TrimmedNonEmptyString,
+        workspaceRoot: TrimmedNonEmptyString,
+      }),
+    ).check(Schema.isMaxLength(2000)),
+  ),
+});
+export type ProjectFolderImportInput = typeof ProjectFolderImportInput.Type;
+export const ProjectFolderImportResult = Schema.Struct({
+  parentPath: Schema.String,
+  entries: Schema.Array(ProjectFolderImportEntry),
+});
+export type ProjectFolderImportResult = typeof ProjectFolderImportResult.Type;

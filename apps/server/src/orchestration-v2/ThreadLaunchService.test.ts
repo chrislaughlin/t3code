@@ -165,6 +165,8 @@ const makeLaunchFixture = (options: LaunchFixtureOptions) => {
       stream: Stream.empty,
     }),
     Layer.succeed(ProjectService.ProjectService, {
+      previewFolderImport: () => Effect.die("unused"),
+      importFolder: () => Effect.die("unused"),
       create: () => Effect.die("unused"),
       bootstrap: () => Effect.die("unused"),
       update: () => Effect.die("unused"),

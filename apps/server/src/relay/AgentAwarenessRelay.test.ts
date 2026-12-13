@@ -319,6 +319,8 @@ const makeTestRelay = Effect.fnUntraced(function* (
       getDescriptor: unused(),
     }),
     Effect.provideService(ProjectService.ProjectService, {
+      previewFolderImport: unused,
+      importFolder: unused,
       create: unused,
       bootstrap: unused,
       update: unused,

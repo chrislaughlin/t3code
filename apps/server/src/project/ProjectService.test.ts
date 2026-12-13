@@ -291,6 +291,67 @@ const waitForProject = Effect.fn("ProjectServiceTest.waitForProject")(function* 
   );
 });
 
+it.effect(
+  "imports immediate folders once, preserving archived projects and resolving aliases",
+  () =>
+    Effect.gen(function* () {
+      const service = yield* ProjectService.ProjectService;
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.realPath(
+        yield* fs.makeTempDirectoryScoped({ prefix: "project-import-" }),
+      );
+      for (const name of ["Alpha", "Bravo", "Charlie", "Delta", ".hidden"])
+        yield* fs.makeDirectory(`${root}/${name}`);
+      yield* fs.makeDirectory(`${root}/Alpha/nested`);
+      yield* fs.writeFileString(`${root}/notes.txt`, "not a folder");
+      yield* fs.symlink(`${root}/Alpha`, `${root}/alias`);
+      yield* fs.symlink(`${root}/Delta`, `${root}/linked`);
+      const archived = yield* service.create({
+        commandId: CommandId.make("import:existing"),
+        projectId: ProjectId.make("import:existing"),
+        title: "BRAVO",
+        workspaceRoot: `${root}/outside`,
+      });
+      yield* service.update({
+        commandId: CommandId.make("import:archive"),
+        projectId: archived.id,
+        archived: true,
+      });
+      yield* service.create({
+        commandId: CommandId.make("import:renamed"),
+        projectId: ProjectId.make("import:renamed"),
+        title: "Renamed",
+        workspaceRoot: `${root}/Charlie`,
+      });
+      const preview = yield* service.previewFolderImport({ parentPath: root });
+      assert.deepEqual(
+        preview.entries.filter((entry) => entry.status === "ready").map((entry) => entry.name),
+        ["alias", "Delta"],
+      );
+      assert.deepEqual(
+        preview.entries.filter((entry) => entry.status === "skipped").map((entry) => entry.name),
+        ["Alpha", "Bravo", "Charlie", "linked"],
+      );
+      const selections = preview.entries
+        .filter((entry) => entry.status === "ready")
+        .map(({ path, workspaceRoot }) => ({ path, workspaceRoot }));
+      yield* fs.remove(`${root}/alias`);
+      const result = yield* service.importFolder({ parentPath: root, selections });
+      assert.deepEqual(
+        result.entries.map((entry) => entry.status),
+        ["failed", "added"],
+      );
+      const retry = yield* service.importFolder({ parentPath: root, selections });
+      assert.deepEqual(
+        retry.entries.map((entry) => entry.status),
+        ["failed", "skipped"],
+      );
+      const after = yield* service.getById(archived.id);
+      assert.isTrue(Option.isSome(after));
+      if (Option.isSome(after)) assert.isNotNull(after.value.archivedAt);
+    }).pipe(Effect.provide(Layer.mergeAll(layerTest, NodeServices.layer))),
+);
+
 it.layer(layerTest)("ProjectService", (it) => {
   it.effect("creates, updates, resolves, snapshots, and soft-deletes projects", () =>
     Effect.gen(function* () {
