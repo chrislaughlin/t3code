@@ -415,15 +415,19 @@ jobs:
 
   # Clerk/relay values are baked into the desktop/web bundles. On this fork,
   # production Cloudflare Alchemy state is optional: when those credentials are
-  # missing, fall back to .env.example the same way preview builds do.
+  # missing, fall back to .env.example (plus harmless CI defaults when the root
+  # example leaves keys commented) the same way preview builds do.
   relay_public_config:
     name: Resolve T3 Connect public config
     needs: [resolve_commit]
     if: needs.resolve_commit.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Upstream release trains use the GitHub `production` environment for Clerk
+    # and relay vars. This fork has no T3 Connect deployment there, so skip the
+    # environment gate and rely on the example/default path below.
     environment:
-      name: ${{ inputs.channel != 'preview' && 'production' || '' }}
+      name: ${{ github.repository != 'chrislaughlin/t3code' && inputs.channel != 'preview' && 'production' || '' }}
     outputs:
       clerk_publishable_key: ${{ steps.public_config.outputs.clerk_publishable_key }}
       clerk_jwt_template: ${{ steps.public_config.outputs.clerk_jwt_template }}
@@ -497,25 +501,44 @@ jobs:
         name: Resolve production relay public config
         shell: bash
         env:
-          PREVIEW: ${{ inputs.channel == 'preview' }}
+          DISPATCH_CHANNEL: ${{ inputs.channel }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
           TRACING_PRESENT: ${{ steps.tracing.outputs.present }}
         run: |
           set -euo pipefail
 
+          is_preview=false
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && "${DISPATCH_CHANNEL}" == "preview" ]]; then
+            is_preview=true
+          fi
+
           use_example=false
-          if [[ "$PREVIEW" == "true" ]]; then
+          if [[ "$is_preview" == "true" ]]; then
             use_example=true
           elif [[ -z "${CLERK_PUBLISHABLE_KEY:-}" || -z "${CLERK_JWT_TEMPLATE:-}" || -z "${CLERK_CLI_OAUTH_CLIENT_ID:-}" ]]; then
             echo "Clerk/relay production vars are unset; falling back to .env.example."
             use_example=true
+          elif [[ -z "${RELAY_DOMAIN:-}" && -z "${RELAY_API_ZONE_NAME:-}" ]]; then
+            echo "Relay domain production vars are unset; falling back to .env.example."
+            use_example=true
           fi
 
           if [[ "$use_example" == "true" ]]; then
-            env_example() { sed -n "s|^T3CODE_$1=||p" .env.example; }
+            env_example() {
+              local key="T3CODE_$1"
+              sed -nE "s|^#?[[:space:]]*${key}=||p" .env.example | head -1 | tr -d '\r'
+            }
             CLERK_PUBLISHABLE_KEY="$(env_example CLERK_PUBLISHABLE_KEY)"
             CLERK_JWT_TEMPLATE="$(env_example CLERK_JWT_TEMPLATE)"
             CLERK_CLI_OAUTH_CLIENT_ID="$(env_example CLERK_CLI_OAUTH_CLIENT_ID)"
-            RELAY_DOMAIN="$(sed -n 's|^T3CODE_RELAY_URL=https://||p' .env.example)"
+            relay_from_example="$(sed -nE 's|^#?[[:space:]]*T3CODE_RELAY_URL=https://||p' .env.example | head -1 | tr -d '\r')"
+            if [[ -n "$relay_from_example" ]]; then
+              RELAY_DOMAIN="$relay_from_example"
+            fi
+            [[ -z "${CLERK_PUBLISHABLE_KEY:-}" ]] && CLERK_PUBLISHABLE_KEY='pk_test_Y2kuc2V0LnRlc3Q$'
+            [[ -z "${CLERK_JWT_TEMPLATE:-}" ]] && CLERK_JWT_TEMPLATE='t3-relay'
+            [[ -z "${CLERK_CLI_OAUTH_CLIENT_ID:-}" ]] && CLERK_CLI_OAUTH_CLIENT_ID='oauth_ci_placeholder'
+            [[ -z "${RELAY_DOMAIN:-}" ]] && RELAY_DOMAIN='relay.example.test'
           fi
 
           relay_domain="${RELAY_DOMAIN:-}"
