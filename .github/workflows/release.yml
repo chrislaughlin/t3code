@@ -706,7 +706,8 @@ jobs:
       relay_url: ${{ needs.relay_public_config.outputs.relay_url }}
       relay_client_tracing: ${{ needs.relay_public_config.outputs.has_tracing == 'true' }}
       label: macOS arm64
-      runner: macos-15
+      # SpeechAnalyzer (native/apple-speech) needs the macOS 26 SDK. macos-15 ships older Xcode.
+      runner: macos-26
       platform: mac
       target: dmg
       arch: arm64
@@ -733,7 +734,8 @@ jobs:
       relay_url: ${{ needs.relay_public_config.outputs.relay_url }}
       relay_client_tracing: ${{ needs.relay_public_config.outputs.has_tracing == 'true' }}
       label: macOS x64
-      runner: macos-15
+      # Same SpeechAnalyzer SDK requirement as the arm64 job. This image is arm64 and cross-compiles x64.
+      runner: macos-26
       platform: mac
       target: dmg
       arch: x64
@@ -760,7 +762,9 @@ jobs:
       relay_url: ${{ needs.relay_public_config.outputs.relay_url }}
       relay_client_tracing: ${{ needs.relay_public_config.outputs.has_tracing == 'true' }}
       label: Linux x64
-      runner: ubuntu-latest
+      # ubuntu-latest is Ubuntu 26.04 (glibc 2.42). node-pty compiles on the runner, and
+      # scripts/linux-glibc.ts rejects anything above 2.39, so stay on Ubuntu 24.04.
+      runner: ubuntu-24.04
       platform: linux
       target: AppImage
       arch: x64

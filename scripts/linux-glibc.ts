@@ -4,7 +4,8 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 import * as NodeUtil from "node:util";
 
-// Both Linux release jobs build on Ubuntu 24.04; this is a build ceiling, not a distro support promise.
+// Release Linux jobs build on Ubuntu 24.04 (glibc 2.39). ubuntu-latest is 26.04, whose
+// glibc 2.42 would ship in node-pty's from-source pty.node and fail this ceiling.
 const GLIBC_BUILD_CEILING = "2.39";
 const readelf = NodeUtil.promisify(NodeChildProcess.execFile);
 
