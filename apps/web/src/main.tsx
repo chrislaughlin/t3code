@@ -28,7 +28,7 @@ if (isElectron) {
   }
 }
 
-// Vide Code never loads Clerk / T3 Connect auth shells.
+// Vibe Code never loads Clerk / T3 Connect auth shells.
 export const startup = initialRouteLoad
   // Chained so settings have usually hydrated; English resolves without a chunk load.
   .then(whenLocaleReady)

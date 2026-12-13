@@ -150,7 +150,7 @@ describe("DesktopClerk", () => {
       name: "development",
       isDevelopment: true,
       platform: "win32" as const,
-      userData: "/tmp/app-data/videcode-dev",
+      userData: "/tmp/app-data/vibecode-dev",
     },
   ])(
     "creates the bridge before startup can yield to the event loop ($name)",
@@ -229,10 +229,10 @@ describe("DesktopClerk", () => {
     createClerkBridgeMock.mockReturnValue({ cleanup: vi.fn(), isPrimaryInstance: true });
     const listeners = new Map<string, (...args: unknown[]) => void>();
     const received: string[] = [];
-    const first = "videcode://new?prompt=first";
-    const second = "videcode://threads/env-1/thread-1";
-    const later = "videcode://new?prompt=later";
-    const launchPair = "videcode://pair?pairingUrl=https%3A%2F%2Fvps.example.com%2F%23token%3Dabc";
+    const first = "vibecode://new?prompt=first";
+    const second = "vibecode://threads/env-1/thread-1";
+    const later = "vibecode://new?prompt=later";
+    const launchPair = "vibecode://pair?pairingUrl=https%3A%2F%2Fvps.example.com%2F%23token%3Dabc";
     const delivered = Promise.withResolvers<void>();
     const electronApp = {
       on: (name: string, listener: (...args: unknown[]) => void) =>
@@ -423,19 +423,19 @@ it.effect(
       const clerk = yield* DesktopClerk.DesktopClerk;
       yield* clerk.configure();
       const event = { preventDefault: vi.fn() };
-      listeners.get("open-url")!(event, "videcode-dev://app/auth/callback?code=clerk-code");
-      listeners.get("open-url")!(event, "videcode://app/welcome");
+      listeners.get("open-url")!(event, "vibecode-dev://app/auth/callback?code=clerk-code");
+      listeners.get("open-url")!(event, "vibecode://app/welcome");
       assert.equal(loadURL.mock.calls.length, 0);
       assert.equal(event.preventDefault.mock.calls.length, 0);
       listeners.get("second-instance")!({}, [
         "t3",
-        "videcode-dev://app/settings/providers?instanceId=work&code=never-forward",
+        "vibecode-dev://app/settings/providers?instanceId=work&code=never-forward",
       ]);
       yield* Effect.promise(() => revealed.promise);
       assert.deepEqual(loadURL.mock.calls, [
-        ["videcode-dev://app/settings/providers?instanceId=work"],
+        ["vibecode-dev://app/settings/providers?instanceId=work"],
       ]);
-      listeners.get("open-url")!(event, "videcode-dev://app/welcome#agents:machine-id");
+      listeners.get("open-url")!(event, "vibecode-dev://app/welcome#agents:machine-id");
       assert.equal(event.preventDefault.mock.calls.length, 1);
     }).pipe(
       Effect.scoped,
@@ -549,7 +549,7 @@ it.effect("hands web and app links to the renderer and leaves other links alone"
         }),
     } as unknown as ElectronApp.ElectronApp["Service"];
     const received: Array<string> = [];
-    const pairLink = "videcode://pair?pairingUrl=https%3A%2F%2Fvps.example.com%2F%23token%3Dabc";
+    const pairLink = "vibecode://pair?pairingUrl=https%3A%2F%2Fvps.example.com%2F%23token%3Dabc";
     yield* Effect.gen(function* () {
       const clerk = yield* DesktopClerk.DesktopClerk;
       yield* clerk.configure();
@@ -560,18 +560,18 @@ it.effect("hands web and app links to the renderer and leaves other links alone"
       };
       assert.strictEqual(open("https://example.com/page"), 1);
       assert.strictEqual(open("http://localhost:3000/"), 1);
-      assert.strictEqual(open("videcode://new?prompt=hi"), 1);
-      assert.strictEqual(open("videcode://threads/env-1/thread-1"), 1);
+      assert.strictEqual(open("vibecode://new?prompt=hi"), 1);
+      assert.strictEqual(open("vibecode://threads/env-1/thread-1"), 1);
       assert.strictEqual(open(pairLink), 1);
-      assert.strictEqual(open("videcode://pair"), 0);
+      assert.strictEqual(open("vibecode://pair"), 0);
       assert.strictEqual(open("mailto:hello@example.com"), 0);
-      assert.strictEqual(open("videcode://somewhere-else"), 0);
+      assert.strictEqual(open("vibecode://somewhere-else"), 0);
       yield* Effect.yieldNow;
       assert.deepStrictEqual(received, [
         "https://example.com/page",
         "http://localhost:3000/",
-        "videcode://new?prompt=hi",
-        "videcode://threads/env-1/thread-1",
+        "vibecode://new?prompt=hi",
+        "vibecode://threads/env-1/thread-1",
         pairLink,
       ]);
     }).pipe(

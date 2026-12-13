@@ -67,7 +67,7 @@ import { closeUseInAnotherApp } from "./useInAnotherAppDialogStore";
 export function UseInAnotherAppDialog({ requested }: { readonly requested: EnvironmentId | null }) {
   const { environment, label } = useAccessEnvironment(requested);
   const gt = useGT();
-  const title = `${gt`Use Vide Code in another app (MCP)`} · ${label ?? "Vide Code"}`;
+  const title = `${gt`Use Vibe Code in another app (MCP)`} · ${label ?? "Vibe Code"}`;
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : closeUseInAnotherApp())}>
       <WizardPopup>
@@ -424,7 +424,7 @@ function GateScreen({
         </GateMessage>
       );
     case "update":
-      return <GateMessage title={gt`Update Vide Code on ${{ environment: name }}`} />;
+      return <GateMessage title={gt`Update Vibe Code on ${{ environment: name }}`} />;
     case "no-relay-read":
       return (
         <GateMessage
@@ -483,7 +483,7 @@ function GateScreen({
               <CommandBlock command="t3 connect link" />
               <p>
                 <T>
-                  Restart Vide Code on <Var>{name}</Var>.
+                  Restart Vibe Code on <Var>{name}</Var>.
                 </T>
               </p>
               {checkAgain}

@@ -487,11 +487,11 @@ function ManagedCodexSetup({
             ? installation?.installedVersion
               ? installation?.source === "local"
                 ? gt`Using your installed Codex · v${{ version: installation.installedVersion }}.`
-                : gt`Managed by Vide Code · v${{ version: installation.installedVersion }}.`
+                : gt`Managed by Vibe Code · v${{ version: installation.installedVersion }}.`
               : installation?.source === "local"
                 ? gt`Using your installed Codex.`
-                : gt`Managed by Vide Code.`
-            : (installation?.message ?? gt`Vide Code downloads and manages Codex for you.`);
+                : gt`Managed by Vibe Code.`
+            : (installation?.message ?? gt`Vibe Code downloads and manages Codex for you.`);
   const accountDescription = finishingSignIn ? (
     gt`Finishing sign-in...`
   ) : installActive ? (
@@ -569,7 +569,7 @@ function ManagedCodexSetup({
       <div className="flex w-full flex-col gap-3 text-xs leading-relaxed text-muted-foreground">
         <p>
           <T>
-            If sign-in doesn't return to Vide Code, paste the URL from the final localhost page.
+            If sign-in doesn't return to Vibe Code, paste the URL from the final localhost page.
           </T>
         </p>
         <form
@@ -846,7 +846,7 @@ export function CodexManagedRuntimeFields({
     <>
       <SettingsRow
         title={gt`Binary path`}
-        description={gt`Selected by Vide Code.`}
+        description={gt`Selected by Vibe Code.`}
         control={
           <div className="w-full sm:w-80">
             <Input

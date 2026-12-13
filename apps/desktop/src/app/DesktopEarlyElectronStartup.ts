@@ -31,7 +31,7 @@ export interface EarlyLinuxElectronOptions {
 }
 
 export const resolveLinuxDesktopEntryName = (isDevelopment: boolean): string =>
-  isDevelopment ? "com.videcode.VideCode.Development.desktop" : "com.videcode.VideCode.desktop";
+  isDevelopment ? "com.vibecode.VibeCode.Development.desktop" : "com.vibecode.VibeCode.desktop";
 
 const trimNonEmpty = (value: string | undefined): string | null => {
   const trimmed = value?.trim();

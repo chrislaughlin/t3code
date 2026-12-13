@@ -84,7 +84,7 @@ function makeFakeBrowserWindow() {
     copyImageAt: vi.fn(),
     focus: vi.fn(),
     isDestroyed: vi.fn(() => false),
-    getURL: vi.fn(() => "videcode-dev://app/"),
+    getURL: vi.fn(() => "vibecode-dev://app/"),
     getZoomLevel: vi.fn(() => zoomLevel),
     getZoomFactor: vi.fn(() => 1.2 ** zoomLevel),
     setZoomLevel: vi.fn((level: number) => {
@@ -410,7 +410,7 @@ describe("DesktopWindow", () => {
   });
 
   it("rejects renderer navigations whose origin only serializes as null", () => {
-    for (const applicationUrl of ["videcode://app/", "videcode-dev://app/"]) {
+    for (const applicationUrl of ["vibecode://app/", "vibecode-dev://app/"]) {
       assert.isTrue(
         DesktopWindow.isSameOriginRendererNavigation({
           applicationUrl,
@@ -420,21 +420,21 @@ describe("DesktopWindow", () => {
       );
     }
     for (const navigationUrl of [
-      "videcode://other/",
-      "videcode://app.example/",
-      "videcode://app:8080/",
-      "videcode://user@other/",
+      "vibecode://other/",
+      "vibecode://app.example/",
+      "vibecode://app:8080/",
+      "vibecode://user@other/",
       "t3code:app",
-      "videcode-dev://app/",
+      "vibecode-dev://app/",
       "file:///etc/passwd",
       "data:text/html,<p>hi</p>",
       "javascript:alert(1)",
       "about:blank",
-      "blob:videcode://app/0b5e2c4a",
+      "blob:vibecode://app/0b5e2c4a",
     ]) {
       assert.isFalse(
         DesktopWindow.isSameOriginRendererNavigation({
-          applicationUrl: "videcode://app/",
+          applicationUrl: "vibecode://app/",
           navigationUrl,
         }),
         navigationUrl,
@@ -870,9 +870,9 @@ describe("DesktopWindow", () => {
           return yield* Effect.die("will-navigate listener was not registered");
         }
         for (const [url, expectedPrevented] of [
-          ["videcode-dev://app/threads?id=1#latest", false],
-          ["videcode-dev://other/", true],
-          ["videcode://app/", true],
+          ["vibecode-dev://app/threads?id=1#latest", false],
+          ["vibecode-dev://other/", true],
+          ["vibecode://app/", true],
         ] as const) {
           const preventDefault = vi.fn();
           willNavigate({ preventDefault }, url);
@@ -988,7 +988,7 @@ describe("DesktopWindow", () => {
         createCount,
         mainWindow,
         onReveal: () => {
-          foreground = "Vide Code";
+          foreground = "Vibe Code";
           operations.push("reveal");
         },
       });
@@ -1001,7 +1001,7 @@ describe("DesktopWindow", () => {
         operations.length = 0;
         foreground = "Discord";
         yield* desktopWindow.dispatchSnapShotEvent({ type: "started", id: captureOne });
-        assert.equal(foreground, "Vide Code");
+        assert.equal(foreground, "Vibe Code");
         foreground = "Explorer";
         yield* desktopWindow.dispatchSnapShotEvent({ type: "ready", id: captureOne });
         yield* desktopWindow.dispatchSnapShotEvent({ type: "failed", id: captureTwo });

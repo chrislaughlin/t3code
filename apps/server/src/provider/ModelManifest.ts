@@ -25,7 +25,7 @@ import {
 } from "./providerCompatibility.ts";
 import * as ModelCatalog from "@t3tools/provider-core/server/ModelCatalog";
 
-// Vide Code uses the bundled manifest only — no remote fetch.
+// Vibe Code uses the bundled manifest only — no remote fetch.
 const MODEL_MANIFEST_URL: string | null = null;
 
 const MANIFEST_TTL_MS = 60 * 60 * 1000;

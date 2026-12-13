@@ -40,8 +40,8 @@ export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPa
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const names = input.isDevelopment
-      ? { current: "videcode-dev", legacy: "Vide Code (Dev)" }
-      : { current: "videcode-v2", legacy: "Vide Code (Alpha)" };
+      ? { current: "vibecode-dev", legacy: "Vibe Code (Dev)" }
+      : { current: "vibecode-v2", legacy: "Vibe Code (Alpha)" };
     const destinationPath = path.join(input.appDataDirectory, names.current);
     const legacyPath = path.join(input.appDataDirectory, names.legacy);
     const inspect = (resourcePath: string) =>

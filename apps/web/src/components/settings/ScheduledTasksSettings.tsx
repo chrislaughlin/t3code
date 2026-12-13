@@ -1786,7 +1786,7 @@ function ScheduledTaskEditorForm({
     if (schedule.type === "once" && !offersOnce) {
       reportFailure(
         gt`Once is not available here`,
-        gt`This environment runs an older Vide Code. Update it to schedule a one-time task, or pick another schedule.`,
+        gt`This environment runs an older Vibe Code. Update it to schedule a one-time task, or pick another schedule.`,
       );
       return;
     }

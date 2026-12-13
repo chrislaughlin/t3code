@@ -63,7 +63,7 @@ import { Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 const LINUX_ICON_SIZES = [16, 22, 24, 32, 48, 64, 128, 256, 512] as const;
-const DESKTOP_APP_ID = "com.videcode.app";
+const DESKTOP_APP_ID = "com.vibecode.app";
 const APPLE_TEAM_ID_PATTERN = /^[A-Z0-9]{10}$/u;
 
 const BuildPlatform = Schema.Literals(["mac", "linux", "win"]);
@@ -2977,23 +2977,23 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         // macOS 26 offers Messages/Mail codes in every text field unless opted out.
         NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac: true,
         NSLocalNetworkUsageDescription:
-          "Vide Code connects to devices on your local network for remote environments and commands run by terminals and coding agents.",
+          "Vibe Code connects to devices on your local network for remote environments and commands run by terminals and coding agents.",
         NSCalendarsUsageDescription:
-          "Commands you run in Vide Code may need access to your calendars.",
+          "Commands you run in Vibe Code may need access to your calendars.",
         NSCalendarsFullAccessUsageDescription:
-          "Commands you run in Vide Code may need to read and write your calendar events.",
+          "Commands you run in Vibe Code may need to read and write your calendar events.",
         NSCalendarsWriteOnlyAccessUsageDescription:
-          "Commands you run in Vide Code may need to add events to your calendars.",
+          "Commands you run in Vibe Code may need to add events to your calendars.",
         NSScreenCaptureUsageDescription:
-          "Vide Code captures the active window when you use the window capture shortcut.",
+          "Vibe Code captures the active window when you use the window capture shortcut.",
         NSCameraUsageDescription:
-          "Vide Code lets commands run by terminals and coding agents use the camera.",
+          "Vibe Code lets commands run by terminals and coding agents use the camera.",
         NSMicrophoneUsageDescription:
-          "Vide Code lets commands run by terminals and coding agents use the microphone.",
+          "Vibe Code lets commands run by terminals and coding agents use the microphone.",
         NSAppleEventsUsageDescription:
-          "Vide Code lets commands run by terminals and coding agents control other apps.",
+          "Vibe Code lets commands run by terminals and coding agents control other apps.",
         NSSpeechRecognitionUsageDescription:
-          "Vide Code transcribes your dictation on this Mac when you choose Apple Speech.",
+          "Vibe Code transcribes your dictation on this Mac when you choose Apple Speech.",
         // macOS lists an app under Default web browser only when it opens web
         // pages as documents as well as http and https links (see protocols).
         CFBundleDocumentTypes: [
@@ -3007,8 +3007,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       },
       protocols: [
         {
-          name: "Vide Code",
-          schemes: ["videcode", "videcode-dev"],
+          name: "Vibe Code",
+          schemes: ["vibecode", "vibecode-dev"],
         },
         {
           name: "Web site URL",
@@ -3053,21 +3053,21 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     buildConfig.afterPack = path.join(repoRoot, "scripts/linux-after-pack.ts");
     buildConfig.linux = {
       target: target === "AppImage" ? [target, "deb"] : [target],
-      executableName: "videcode",
+      executableName: "vibecode",
       icon: "icons",
       category: "Development",
       synopsis: "Desktop GUI for coding agents",
-      maintainer: "Vide Code <https://github.com/chrislaughlin/t3code>",
+      maintainer: "Vibe Code <https://github.com/chrislaughlin/t3code>",
       protocols: [
         {
-          name: "Vide Code",
-          schemes: ["videcode", "videcode-dev"],
+          name: "Vibe Code",
+          schemes: ["vibecode", "vibecode-dev"],
         },
       ],
       desktop: {
         entry: {
           // Match Electron's WM_CLASS from setDesktopName so docks use this launcher.
-          StartupWMClass: "com.videcode.VideCode",
+          StartupWMClass: "com.vibecode.VibeCode",
         },
       },
     };
@@ -3076,15 +3076,15 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       buildConfig.appImage = {
         artifactName:
           updateChannel === "nightly"
-            ? "Vide-Code-Nightly-${arch}.${ext}"
-            : "Vide-Code-${arch}.${ext}",
+            ? "Vibe-Code-Nightly-${arch}.${ext}"
+            : "Vibe-Code-${arch}.${ext}",
       };
     }
     buildConfig.deb = {
       // FPM runs outside the staged app directory, so source paths must be absolute.
       fpm: [
-        `${path.join(repoRoot, "apps/desktop/resources/linux/com.videcode.app.metainfo.xml")}=/usr/share/metainfo/com.videcode.app.metainfo.xml`,
-        `${path.join(repoRoot, "LICENSE")}=/usr/share/doc/videcode/copyright`,
+        `${path.join(repoRoot, "apps/desktop/resources/linux/com.vibecode.app.metainfo.xml")}=/usr/share/metainfo/com.vibecode.app.metainfo.xml`,
+        `${path.join(repoRoot, "LICENSE")}=/usr/share/doc/vibecode/copyright`,
       ],
       // Debian 13 and Ubuntu 24.04 use 64-bit-time names; retain old-name fallbacks.
       depends: [
@@ -4174,7 +4174,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       ? path.join(stageAppDir, WINDOWS_SERVER_RESOURCE_SOURCE_DIR, WINDOWS_SERVER_ASAR_RESOURCE)
       : undefined;
   const stagePackageJson: StagePackageJson = {
-    name: "videcode",
+    name: "vibecode",
     version: appVersion,
     buildVersion: appVersion,
     t3codeCommitHash: commitHash,
@@ -4183,10 +4183,10 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     private: true,
     packageManager: rootPackageJson.packageManager,
     description:
-      "Vide Code is an unofficial fork of T3 Code: an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects.",
+      "Vibe Code is an unofficial fork of T3 Code: an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects.",
     license: "MIT",
     homepage: "https://github.com/chrislaughlin/t3code",
-    author: "Vide Code",
+    author: "Vibe Code",
     main: "apps/desktop/dist-electron/boot.cjs",
     build: yield* createBuildConfig(
       options.platform,

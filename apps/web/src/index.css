@@ -794,7 +794,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     background-color: color-mix(in oklab, var(--primary) 45%, transparent);
   }
   :root {
-    /* Vide Code synthwave defaults for Dev artwork. Built-in themes override
+    /* Vibe Code synthwave defaults for Dev artwork. Built-in themes override
        them with their own pigments in the components layer. */
     --stage-art-top: oklch(0.28 0.12 295);
     --stage-art-mid: oklch(0.36 0.14 310);

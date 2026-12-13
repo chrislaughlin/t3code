@@ -83,7 +83,7 @@ const decodeLaunchInstanceMetadata = Schema.decodeUnknownOption(
 );
 
 function createDesktopClerkBridge(_tokenDirectory: string, _isDevelopment: boolean) {
-  // Vide Code: do not start the Clerk electron bridge (no cloud account auth).
+  // Vibe Code: do not start the Clerk electron bridge (no cloud account auth).
   return { cleanup: () => undefined };
 }
 

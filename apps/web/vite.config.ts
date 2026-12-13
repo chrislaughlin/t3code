@@ -40,7 +40,7 @@ const explicitHost = runnerHost && inheritedHost !== runnerHost ? undefined : in
 const host = runnerHost || explicitHost || "127.0.0.1";
 const configuredWsUrl = isSingleOriginDev ? undefined : process.env.VITE_WS_URL?.trim();
 const configuredHttpUrl = isSingleOriginDev ? undefined : process.env.VITE_HTTP_URL?.trim();
-// Vide Code: never bake T3 Connect / Clerk config into the web bundle.
+// Vibe Code: never bake T3 Connect / Clerk config into the web bundle.
 const configuredRelayUrl = "";
 const configuredClerkPublishableKey = "";
 const configuredClerkJwtTemplate = "";

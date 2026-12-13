@@ -218,5 +218,5 @@ export function makeCloudCliOAuthConfig({
 
 export const cloudCliOAuthConfig = makeCloudCliOAuthConfig();
 
-// Vide Code is local-only: T3 Connect / Clerk stay off even if env vars are present.
+// Vibe Code is local-only: T3 Connect / Clerk stay off even if env vars are present.
 export const hasCloudPublicConfig = false;

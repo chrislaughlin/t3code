@@ -16,8 +16,8 @@ import { unavailableHtml } from "../window/DesktopFrontendPages.ts";
 import { proxyRequest } from "./FrontendServer.ts";
 
 export const DESKTOP_HOST = "app";
-const DESKTOP_PRODUCTION_SCHEME = "videcode";
-const DESKTOP_DEVELOPMENT_SCHEME = "videcode-dev";
+const DESKTOP_PRODUCTION_SCHEME = "vibecode";
+const DESKTOP_DEVELOPMENT_SCHEME = "vibecode-dev";
 
 export function getDesktopScheme(isDevelopment: boolean): string {
   return isDevelopment ? DESKTOP_DEVELOPMENT_SCHEME : DESKTOP_PRODUCTION_SCHEME;

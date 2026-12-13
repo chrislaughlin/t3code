@@ -114,7 +114,7 @@ function createWindow(
     resizable: false,
     show: false,
     skipTaskbar: true,
-    title: "Vide Code Snapshot Animation",
+    title: "Vibe Code Snapshot Animation",
     transparent: true,
     webPreferences: {
       backgroundThrottling: false,

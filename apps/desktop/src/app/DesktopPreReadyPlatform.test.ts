@@ -84,12 +84,12 @@ describe("DesktopPreReadyPlatform", () => {
   ])("prepares a $label Linux desktop entry before startup yields", ({ previousEntry }) => {
     vi.stubEnv("VITE_DEV_SERVER_URL", "");
     getSwitchValueMock.mockReturnValue("");
-    let desktopName = "videcode.desktop";
+    let desktopName = "vibecode.desktop";
     let desktopEntry = previousEntry;
     let iconInstalled = false;
     let handler: string | undefined;
     const iconSource = "/tmp/.mount_T3/resources/app.asar/apps/desktop/prod-resources/icon.png";
-    const iconPath = "/xdg/icons/com.videcode.VideCode.desktop.png";
+    const iconPath = "/xdg/icons/com.vibecode.VibeCode.desktop.png";
     const iconBytes = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
     readFileSyncMock.mockImplementation((path: string) => {
       if (path === iconSource) return iconBytes;
@@ -99,9 +99,9 @@ describe("DesktopPreReadyPlatform", () => {
       desktopName = name;
     });
     writeFileSyncMock.mockImplementation((path: string, contents: string | Buffer) => {
-      if (path === "/xdg/applications/com.videcode.VideCode.desktop")
+      if (path === "/xdg/applications/com.vibecode.VibeCode.desktop")
         desktopEntry = String(contents);
-      if (path === "/xdg/com.videcode.VideCode/open-url") handler = String(contents);
+      if (path === "/xdg/com.vibecode.VibeCode/open-url") handler = String(contents);
       if (path === iconPath) iconInstalled = Buffer.compare(Buffer.from(contents), iconBytes) === 0;
     });
 
@@ -125,14 +125,14 @@ describe("DesktopPreReadyPlatform", () => {
           ),
         );
         const identity = yield* Effect.promise(() => portalIdentity);
-        assert.equal(identity.desktopName, "com.videcode.VideCode.desktop");
-        assert.include(identity.desktopEntry ?? "", "Exec=/xdg/com.videcode.VideCode/open-url %U");
+        assert.equal(identity.desktopName, "com.vibecode.VibeCode.desktop");
+        assert.include(identity.desktopEntry ?? "", "Exec=/xdg/com.vibecode.VibeCode/open-url %U");
         assert.include(identity.handler ?? "", "app='/Applications/current.AppImage'");
         assert.include(identity.desktopEntry ?? "", "Name=Vibe Code (Beta)");
-        assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/videcode;");
+        assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/vibecode;");
         assert.include(
           identity.desktopEntry ?? "",
-          "Icon=/xdg/icons/com.videcode.VideCode.desktop.png",
+          "Icon=/xdg/icons/com.vibecode.VibeCode.desktop.png",
         );
         assert.equal(
           copyFileSyncMock.mock.calls.length,
@@ -149,7 +149,7 @@ describe("DesktopPreReadyPlatform", () => {
     ({ relaunchedByUpdater, restored }) => {
       vi.stubEnv("VITE_DEV_SERVER_URL", "");
       getSwitchValueMock.mockReturnValue("");
-      const entryPath = "/xdg/applications/com.videcode.VideCode.desktop";
+      const entryPath = "/xdg/applications/com.vibecode.VibeCode.desktop";
       const files = new Map([[entryPath, "Exec=/Applications/T3-Code-0.1.8-x86_64.AppImage %U\n"]]);
       readFileSyncMock.mockImplementation((path: string) => files.get(path) ?? "{}");
       writeFileSyncMock.mockImplementation((path: string, contents: string | Buffer) => {
@@ -177,7 +177,7 @@ describe("DesktopPreReadyPlatform", () => {
               : [],
           );
           assert.include(
-            files.get("/xdg/com.videcode.VideCode/open-url"),
+            files.get("/xdg/com.vibecode.VibeCode/open-url"),
             "app='/Applications/T3-Code-x86_64.AppImage'",
           );
         }),

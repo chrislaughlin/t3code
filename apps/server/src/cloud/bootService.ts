@@ -62,8 +62,8 @@ export {
 const BOOT_SERVICE_NAME = "t3code";
 export const BOOT_SERVICE_UNIT_FILE = `${BOOT_SERVICE_NAME}.service`;
 // `.service` suffix keeps the label distinct from the desktop app's bundle id
-// (com.videcode.app), so launchd and TCC records never collide with upstream T3 Code.
-export const BOOT_SERVICE_LAUNCHD_LABEL = "com.videcode.app.service";
+// (com.vibecode.app), so launchd and TCC records never collide with upstream T3 Code.
+export const BOOT_SERVICE_LAUNCHD_LABEL = "com.vibecode.app.service";
 export const BOOT_SERVICE_PLIST_FILE = `${BOOT_SERVICE_LAUNCHD_LABEL}.plist`;
 export const BOOT_SERVICE_LOG_FILE = "boot-service.log";
 /** `schtasks /Query /HRESULT` exits with this when the task is not registered. */

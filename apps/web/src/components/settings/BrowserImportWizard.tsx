@@ -285,12 +285,12 @@ function FullDiskAccessStep({
       <DialogHeader>
         <DialogTitle>
           <T>
-            Let Vide Code read <Var>{source.name}</Var>&rsquo;s cookies
+            Let Vibe Code read <Var>{source.name}</Var>&rsquo;s cookies
           </T>
         </DialogTitle>
         <DialogDescription>
           <T>
-            To import cookies from <Var>{source.name}</Var>, Vide Code needs Full Disk Access. Turn
+            To import cookies from <Var>{source.name}</Var>, Vibe Code needs Full Disk Access. Turn
             it on in System Settings, then come back to finish the import. You can revoke it again
             once the import is done.
           </T>
@@ -323,8 +323,8 @@ function FullDiskAccessStep({
         {!permission.isReady(["fullDiskAccess"]) ? (
           <p className="mt-3 text-xs text-muted-foreground">
             {stillRequired
-              ? gt`Access is still required. Quit and reopen Vide Code if you just allowed it, then retry the import.`
-              : gt`If access doesn't update after you allow it, quit and reopen Vide Code, then retry the import.`}
+              ? gt`Access is still required. Quit and reopen Vibe Code if you just allowed it, then retry the import.`
+              : gt`If access doesn't update after you allow it, quit and reopen Vibe Code, then retry the import.`}
           </p>
         ) : null}
       </DialogPanel>

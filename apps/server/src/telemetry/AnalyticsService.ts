@@ -142,7 +142,7 @@ function serverOsFromNodePlatform(platform: string): ClientOs {
 /** @public */
 export const make = Effect.gen(function* () {
   const telemetryConfig = yield* TelemetryEnvConfig;
-  // Vide Code never phones home to product analytics.
+  // Vibe Code never phones home to product analytics.
   const telemetryEnabled = Effect.succeed(false);
   const httpClient = yield* HttpClient.HttpClient;
   const serverConfig = yield* ServerConfig.ServerConfig;

@@ -65,7 +65,7 @@ export function codexCallbackUrl(value: string, redirectUri: string, state: stri
 }
 
 export function codexAuthHandoffUrl(input: CodexAuthHandoff, development = false) {
-  const url = new URL(`${development ? "videcode-dev" : "videcode"}://auth/codex`);
+  const url = new URL(`${development ? "vibecode-dev" : "vibecode"}://auth/codex`);
   url.searchParams.set("request", encodeHandoff(input));
   return url.toString();
 }
@@ -75,7 +75,7 @@ export function readCodexAuthHandoff(value: string, development: boolean) {
     const url = new URL(value);
     if (
       value.length > 32_768 ||
-      url.protocol !== (development ? "videcode-dev:" : "videcode:") ||
+      url.protocol !== (development ? "vibecode-dev:" : "vibecode:") ||
       url.host !== "auth" ||
       url.pathname !== "/codex" ||
       url.username ||

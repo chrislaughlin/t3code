@@ -783,7 +783,7 @@ async function persistScopedSettingsPlan(
         {
           ...environment,
           message: m(
-            msg("This environment does not support this setting. Update Vide Code on it."),
+            msg("This environment does not support this setting. Update Vibe Code on it."),
           ),
         },
       ];

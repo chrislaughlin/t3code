@@ -68,13 +68,13 @@ describe("ElectronProtocol", () => {
       });
       const protocol = yield* ElectronProtocol.ElectronProtocol;
       yield* protocol.registerDesktopProtocol({
-        scheme: "videcode",
+        scheme: "vibecode",
         custom: () => undefined,
         assetDirectory: directory,
         clerkFrontendApiHostname: undefined,
       });
       const request = (pathname: string, init?: RequestInit) =>
-        Effect.promise(() => handler!(new Request(`videcode://app${pathname}`, init)));
+        Effect.promise(() => handler!(new Request(`vibecode://app${pathname}`, init)));
 
       const page = yield* request("/settings/connections");
       assert.equal(yield* Effect.promise(() => page.text()), "<html>app</html>");
@@ -270,7 +270,7 @@ describe("ElectronProtocol", () => {
         Effect.gen(function* () {
           const protocol = yield* ElectronProtocol.ElectronProtocol;
           yield* protocol.registerDesktopProtocol({
-            scheme: "videcode-dev",
+            scheme: "vibecode-dev",
             custom: () => undefined,
             targetOrigin: new URL("http://127.0.0.1:3773/"),
             clerkFrontendApiHostname: "clerk.t3.codes",
@@ -279,11 +279,11 @@ describe("ElectronProtocol", () => {
 
           const response = yield* Effect.promise(() =>
             handler!(
-              new Request("videcode-dev://app/api/health?verbose=1", {
+              new Request("vibecode-dev://app/api/health?verbose=1", {
                 headers: {
                   accept: "application/json",
-                  origin: "videcode-dev://app",
-                  referer: "videcode-dev://app/",
+                  origin: "vibecode-dev://app",
+                  referer: "vibecode-dev://app/",
                   "sec-fetch-site": "same-origin",
                 },
               }),
@@ -300,18 +300,18 @@ describe("ElectronProtocol", () => {
           );
           assert.include(
             response.headers.get("content-security-policy") ?? "",
-            "img-src 'self' videcode-dev: blob: data: http: https:",
+            "img-src 'self' vibecode-dev: blob: data: http: https:",
           );
           assert.include(
             response.headers.get("content-security-policy") ?? "",
-            "font-src 'self' videcode-dev: data:",
+            "font-src 'self' vibecode-dev: data:",
           );
         }),
       );
 
       assert.deepEqual(
         handleMock.mock.calls.map((call) => call[0]),
-        ["videcode-dev"],
+        ["vibecode-dev"],
       );
       assert.equal(netFetchMock.mock.calls[0]?.[0], "http://127.0.0.1:3773/api/health?verbose=1");
       const forwardedHeaders = new Headers(netFetchMock.mock.calls[0]?.[1]?.headers);
@@ -319,7 +319,7 @@ describe("ElectronProtocol", () => {
       assert.isNull(forwardedHeaders.get("origin"));
       assert.isNull(forwardedHeaders.get("referer"));
       assert.isNull(forwardedHeaders.get("sec-fetch-site"));
-      assert.deepEqual(unhandleMock.mock.calls, [["videcode-dev"]]);
+      assert.deepEqual(unhandleMock.mock.calls, [["vibecode-dev"]]);
     }).pipe(Effect.provide(layerProtocol)),
   );
 });

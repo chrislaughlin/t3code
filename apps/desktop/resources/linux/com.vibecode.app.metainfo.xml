@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>com.videcode.app</id>
+  <id>com.vibecode.app</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
-  <name>Vide Code</name>
+  <name>Vibe Code</name>
   <summary>Desktop GUI for coding agents</summary>
-  <developer id="com.videcode">
-    <name>Vide Code</name>
+  <developer id="com.vibecode">
+    <name>Vibe Code</name>
   </developer>
   <description>
     <p>
-      Vide Code is an unofficial fork of the T3 Code source: an open-source
+      Vibe Code is an unofficial fork of the T3 Code source: an open-source
       desktop app for coding agents. Work with your existing agent
       subscriptions, review code changes, and run commands in your projects.
     </p>
@@ -18,10 +18,10 @@
       Connect from desktop or web to continue working remotely.
     </p>
   </description>
-  <launchable type="desktop-id">videcode.desktop</launchable>
-  <icon type="stock">videcode</icon>
+  <launchable type="desktop-id">vibecode.desktop</launchable>
+  <icon type="stock">vibecode</icon>
   <provides>
-    <binary>videcode</binary>
+    <binary>vibecode</binary>
   </provides>
   <categories>
     <category>Development</category>

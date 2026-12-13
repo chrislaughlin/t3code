@@ -166,7 +166,7 @@ function UpdateEverythingDialogContent({
               </T>
             ) : (
               <>
-                Vide Code <span className="font-mono text-xs">{version}</span>
+                Vibe Code <span className="font-mono text-xs">{version}</span>
               </>
             )}
             {version !== null && providerCount > 0 ? " · " : null}
@@ -206,7 +206,7 @@ function UpdateEverythingDialogContent({
                   <span role="columnheader">
                     <T>Machine</T>
                   </span>
-                  <span role="columnheader">Vide Code</span>
+                  <span role="columnheader">Vibe Code</span>
                   <span role="columnheader">
                     <T>Providers</T>
                   </span>

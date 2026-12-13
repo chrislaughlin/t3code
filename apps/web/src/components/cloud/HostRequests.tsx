@@ -80,7 +80,7 @@ export function T3ConnectHostRequests() {
                   <h4 className="truncate text-sm font-medium text-foreground">{hostName}</h4>
                   <p className="mt-1">
                     <T>
-                      Reported: <Var>{platform}</Var> <Var>{arch}</Var>, Vide Code{" "}
+                      Reported: <Var>{platform}</Var> <Var>{arch}</Var>, Vibe Code{" "}
                       <Var>{version}</Var>
                     </T>
                   </p>

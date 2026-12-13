@@ -991,7 +991,7 @@ it("a delegated thread names its source by the environment's current name in bot
     ...threadWithHistory("thread-delegated", 1),
     linkOrigin: {
       sessionId: "session-source",
-      label: "Vide Code · old-name",
+      label: "Vibe Code · old-name",
       access: "full-access",
     },
     delegatedFrom: {

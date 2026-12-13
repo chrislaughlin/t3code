@@ -357,7 +357,7 @@ const nullPath = (
   return undefined;
 };
 
-/** A device configuration profile that installs `document` for `com.videcode.app`. */
+/** A device configuration profile that installs `document` for `com.vibecode.app`. */
 export function macosProfile(
   document: ManagedPolicyDocument,
   uuids: { readonly profile: string; readonly payload: string },
@@ -378,8 +378,8 @@ export function macosProfile(
     PayloadContent: [
       {
         PayloadDisplayName: "T3 Code policy",
-        PayloadIdentifier: `com.videcode.app.policy.${uuids.payload}`,
-        PayloadType: "com.videcode.app",
+        PayloadIdentifier: `com.vibecode.app.policy.${uuids.payload}`,
+        PayloadType: "com.vibecode.app",
         PayloadUUID: uuids.payload,
         PayloadVersion: 1,
         ...document,
@@ -387,7 +387,7 @@ export function macosProfile(
     ],
     PayloadDescription: "Configures T3 Code for every user on this Mac.",
     PayloadDisplayName: `T3 Code policy for ${document.organization}`,
-    PayloadIdentifier: `com.videcode.app.policy`,
+    PayloadIdentifier: `com.vibecode.app.policy`,
     PayloadOrganization: document.organization,
     PayloadScope: "System",
     PayloadType: "Configuration",

@@ -9,7 +9,7 @@
   },
   "bin": {
     "t3": "./dist/bin.mjs",
-    "vide": "./dist/bin.mjs"
+    "vibe": "./dist/bin.mjs"
   },
   "files": [
     "dist"

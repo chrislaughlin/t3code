@@ -1,17 +1,17 @@
-# Vide Code fork notes
+# Vibe Code fork notes
 
 This repository is an **unofficial fork** of [T3 Code](https://github.com/pingdotgg/t3code).
 It is not affiliated with or endorsed by T3 Tools, Inc. Source code remains MIT-licensed;
 T3 trademarks and branding are not used here.
 
-Product name: **Vide Code**  
+Product name: **Vibe Code**  
 Release / update feed: [chrislaughlin/t3code releases](https://github.com/chrislaughlin/t3code/releases)  
-App id: `com.videcode.app`  
-CLI: `vide` (legacy `t3` bin alias kept for scripts)
+App id: `com.vibecode.app`  
+CLI: `vibe` (legacy `t3` bin alias kept for scripts)
 
 ## Local-only (no cloud account / no T3 phone-home)
 
-Vide Code hard-disables:
+Vibe Code hard-disables:
 
 - Clerk / T3 Connect sign-in (`hasCloudPublicConfig` always false)
 - Product telemetry (`ingest.t3.codes`)
@@ -51,7 +51,7 @@ vp run check:changed
 # then smoke a packaged desktop build and a self-update trial
 ```
 
-Version Vide Code ahead of or namespaced from upstream (for example `0.1.14-vide.1`) so
+Version Vibe Code ahead of or namespaced from upstream (for example `0.1.14-vibe.1`) so
 `electron-updater` never confuses feeds.
 
 ## Releases
@@ -66,12 +66,12 @@ Signing secrets (Apple, Azure Trusted Signing, etc.) must be configured on
 ### Preflight (no release required)
 
 ```bash
-node --experimental-strip-types scripts/verify-vide-update-feed.ts
+node --experimental-strip-types scripts/verify-vibe-update-feed.ts
 ```
 
 ### End-to-end smoke after a release
 
-1. Install build A (older Vide Code version).
+1. Install build A (older Vibe Code version).
 2. Publish build B to GitHub Releases with matching CLI archives + `SHA256SUMS`.
 3. From A, run sidebar **Update** / Check for Updates and confirm B installs and the
    bundled server matches B (not an upstream T3 archive).

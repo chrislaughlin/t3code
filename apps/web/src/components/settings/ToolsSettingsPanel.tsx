@@ -560,7 +560,7 @@ function RemoveMcpServer({
         variant={compact ? "ghost" : "outline"}
         size={compact ? "icon-sm" : "sm"}
         disabled={disabled}
-        aria-label={gt`Remove ${{ server: name }} from Vide Code`}
+        aria-label={gt`Remove ${{ server: name }} from Vibe Code`}
         onClick={() => setRemoving("confirm")}
       >
         <Trash2Icon aria-hidden />
@@ -581,13 +581,13 @@ function RemoveMcpServer({
               ) : null}
               {source === "agent" ? (
                 <T>
-                  Agents in Vide Code will stop loading this server. The original config stays in
+                  Agents in Vibe Code will stop loading this server. The original config stays in
                   place. You can turn it back on under Found in your agents.
                 </T>
               ) : source.transport.type === "http" ? (
-                <T>Vide Code signs out unless another configuration uses this sign-in.</T>
+                <T>Vibe Code signs out unless another configuration uses this sign-in.</T>
               ) : (
-                <T>Agents stop getting it from Vide Code.</T>
+                <T>Agents stop getting it from Vibe Code.</T>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -866,17 +866,17 @@ function mcpServerNoteCopy(
     case "signed-in-turned-off":
       return {
         label: gt({ context: "MCP server status" })`Turned off`,
-        detail: gt`Turned off in settings. Vide Code still holds its sign-in.`,
+        detail: gt`Turned off in settings. Vibe Code still holds its sign-in.`,
       };
     case "signed-in-local":
       return {
         label: gt({ context: "MCP server runs locally as a command" })`Local`,
-        detail: gt`Runs on this machine. Vide Code still holds its sign-in.`,
+        detail: gt`Runs on this machine. Vibe Code still holds its sign-in.`,
       };
     case "signed-in-insecure":
       return {
         label: gt({ context: "MCP server uses unencrypted HTTP" })`Plain HTTP`,
-        detail: gt`Plain HTTP to another machine; Vide Code won't send it a sign-in. Vide Code still holds its sign-in.`,
+        detail: gt`Plain HTTP to another machine; Vibe Code won't send it a sign-in. Vibe Code still holds its sign-in.`,
       };
     case "unreachable":
       return {
@@ -901,7 +901,7 @@ function mcpServerNoteCopy(
     case "insecure":
       return {
         label: gt({ context: "MCP server uses unencrypted HTTP" })`Plain HTTP`,
-        detail: gt`Plain HTTP to another machine; Vide Code won't send it a sign-in.`,
+        detail: gt`Plain HTTP to another machine; Vibe Code won't send it a sign-in.`,
       };
     case "turned-off":
       return {
@@ -1035,7 +1035,7 @@ function AgentMcpServerRows({
       title={gt`Found in your agents`}
       description={
         <T>
-          Servers from your agents' own configs. Adding one copies it to Vide Code without changing
+          Servers from your agents' own configs. Adding one copies it to Vibe Code without changing
           their files.
         </T>
       }
@@ -1215,10 +1215,10 @@ function AgentMcpServerRows({
                     render={
                       <span className="inline-flex cursor-default items-center gap-1 text-xs leading-5 text-muted-foreground" />
                     }
-                    label={gt`Already in Vide Code.`}
+                    label={gt`Already in Vibe Code.`}
                   >
                     <CheckIcon aria-hidden className="size-3.5 shrink-0" />
-                    <T context="agent MCP server already added to Vide Code">Added</T>
+                    <T context="agent MCP server already added to Vibe Code">Added</T>
                   </SharedTooltipTrigger>
                 ) : unsupported ? (
                   <SharedTooltipTrigger
@@ -1228,7 +1228,7 @@ function AgentMcpServerRows({
                         className="inline-flex cursor-default items-center gap-1.5 rounded-xs text-xs leading-5 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                       />
                     }
-                    label={gt`Uses SSE, which Vide Code doesn't support.`}
+                    label={gt`Uses SSE, which Vibe Code doesn't support.`}
                   >
                     <span aria-hidden className="size-2 shrink-0 rounded-full bg-warning" />
                     <T context="agent MCP server uses unsupported transport">Unsupported</T>
@@ -1238,11 +1238,11 @@ function AgentMcpServerRows({
                     <Button
                       size="sm"
                       variant="outline"
-                      aria-label={gt`Add ${{ server: server.name }} to Vide Code`}
+                      aria-label={gt`Add ${{ server: server.name }} to Vibe Code`}
                       disabled={!canAdd}
                       onClick={() => onImport(server, suggestMcpServerName(server.name, names))}
                     >
-                      <T context="verb, adds an agent's MCP server to Vide Code">Add</T>
+                      <T context="verb, adds an agent's MCP server to Vibe Code">Add</T>
                     </Button>
                   </EditControl>
                 )}

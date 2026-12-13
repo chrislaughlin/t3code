@@ -28,7 +28,7 @@ export function trimNonEmpty(value: string | undefined): string | null {
 }
 
 export function resolveCloudPublicConfig(): CloudPublicConfig {
-  // Vide Code is local-only: never expose Clerk / T3 Connect public config.
+  // Vibe Code is local-only: never expose Clerk / T3 Connect public config.
   return {
     clerkPublishableKey: null,
     clerkJwtTemplate: null,

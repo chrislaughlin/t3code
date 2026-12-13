@@ -85,7 +85,7 @@ const startBesideBootService = Effect.fn("test.startBesideBootService")(function
   const [unitPath, unit] =
     input.platform === "darwin"
       ? [
-          path.join(root, "Library", "LaunchAgents", "com.videcode.app.service.plist"),
+          path.join(root, "Library", "LaunchAgents", "com.vibecode.app.service.plist"),
           renderBootServicePlist(plan, { homeDir: root, environmentPath: "" }),
         ]
       : [
@@ -261,7 +261,7 @@ describe("server ownership", () => {
               "launchctl print": { code: 113 },
               "launchctl print-disabled": {
                 code: 0,
-                stdout: '"com.videcode.app.service" => false',
+                stdout: '"com.vibecode.app.service" => false',
               },
             },
           },
@@ -346,7 +346,7 @@ describe("server ownership", () => {
               "launchctl print": { code: 113 },
               "launchctl print-disabled": {
                 code: 0,
-                stdout: '"com.videcode.app.service" => disabled',
+                stdout: '"com.vibecode.app.service" => disabled',
               },
             },
           },

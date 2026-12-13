@@ -20,7 +20,7 @@ const devElectronCommand =
     ? "node scripts/dev-electron.mjs"
     : "exec node scripts/dev-electron.mjs";
 const publicConfigDefine = {
-  // Vide Code does not bake Clerk or T3 Connect into the desktop build.
+  // Vibe Code does not bake Clerk or T3 Connect into the desktop build.
   __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__: JSON.stringify(""),
   __T3CODE_BUILD_CONNECT_CONFIG__: JSON.stringify(null),
 };
