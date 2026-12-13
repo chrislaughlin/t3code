@@ -4638,10 +4638,10 @@
   "ece7c59acc26a52f": "Rozwiązywanie delt",
   "72ff7998c0bc5796": "Wykonywanie checkoutu plików",
   "f999afca00c8768e": "Zastój",
-  "1c0b60942485e277": [["organization"], " zarządza aktualizacjami T3 Code."],
-  "3790963245580be2": [
+  "b67c78b79ede493d": [["organization"], " zarządza aktualizacjami Vibe Code."],
+  "54aa2434c5947387": [
     ["organization"],
-    " zarządza aktualizacjami T3 Code. Instalować można tylko stabilne wydania."
+    " zarządza aktualizacjami Vibe Code. Instalować można tylko stabilne wydania."
   ],
   "78f24f0bffc911e5": [["organization"], " ogranicza wątki do trybu Nadzorowany."],
   "3d01047596ba4f86": [
@@ -8603,8 +8603,8 @@
   "94e485621988ab44": ["Ścieżka: ", ["path"]],
   "ff56417bdb195448": ["Środowisko: ", ["environment"]],
   "d4c2ae84e841347e": ["To usuwa ", ["count"], " zgrupowanych wpisów projektów."],
-  "883dcb0264d65bf1": "Te wątki i wszystkie zarchiwizowane wątki zostają usunięte z T3 Code. Sesje dostawców są zachowane.",
-  "f8991a490732b907": "Wszystkie zarchiwizowane wątki zostają usunięte z T3 Code. Sesje dostawców są zachowane.",
+  "ece55acec334cf53": "Te wątki i wszystkie zarchiwizowane wątki zostają usunięte z Vibe Code. Sesje dostawców są zachowane.",
+  "e296495f22133594": "Wszystkie zarchiwizowane wątki zostają usunięte z Vibe Code. Sesje dostawców są zachowane.",
   "bebcd316dae945d9": "To usuwa tylko wpisy projektów, a nie pliki na dysku.",
   "35dbd4fa0d95b57e": "Inne wpisy w tym zgrupowanym projekcie pozostają bez zmian.",
   "0e54bead1984a4c7": "Tej akcji nie można cofnąć.",

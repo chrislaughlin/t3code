@@ -267,7 +267,7 @@ describe("DesktopLifecycle", () => {
         Effect.provideService(HostProcess.Arguments, [
           "/opt/Vibe Code/vibecode",
           "--no-sandbox",
-          "T3CODE://pair?token=spent",
+          "VIBECODE://pair?token=spent",
           "vibecode://new?prompt=hello",
         ]),
       );

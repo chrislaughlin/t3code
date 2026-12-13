@@ -44,7 +44,7 @@ const REPORTER =
 const fakeAppImage = (canMount = true, app = REPORTER) => {
   const root = tempRoot();
   const image = NodePath.join(root, "image");
-  writeExecutable(NodePath.join(image, "t3code"), app);
+  writeExecutable(NodePath.join(image, "vibecode"), app);
   const appImage = NodePath.join(root, "Vibe Code.AppImage");
   writeExecutable(
     appImage,
@@ -95,7 +95,7 @@ describe("renderCliShim", () => {
     const root = tempRoot();
     const image = NodePath.join(root, "image");
     // The CLI empties the mount, as the server's files leave it once the image is unmounted.
-    writeExecutable(NodePath.join(image, "t3code"), '#!/bin/sh\nrm -f "$0"\nexit 3\n');
+    writeExecutable(NodePath.join(image, "vibecode"), '#!/bin/sh\nrm -f "$0"\nexit 3\n');
     const runtime = NodePath.join(root, "runtime");
     writeExecutable(
       runtime,
@@ -121,7 +121,7 @@ describe("renderCliShim", () => {
         "",
       ].join("\n"),
     );
-    const shim = writeShim(root, { kind: "appimage", appImage, executableName: "t3code" });
+    const shim = writeShim(root, { kind: "appimage", appImage, executableName: "vibecode" });
     const pids: Array<number> = [];
     try {
       expect(run(shim, ["--version"]).status).toBe(3);
@@ -155,7 +155,7 @@ describe("renderCliShim", () => {
 
   it("runs an installed app's server directly", () => {
     const root = tempRoot();
-    const executable = NodePath.join(root, "opt", "Vibe Code", "t3code");
+    const executable = NodePath.join(root, "opt", "Vibe Code", "vibecode");
     writeExecutable(executable, REPORTER);
     const shim = writeShim(root, {
       kind: "direct",

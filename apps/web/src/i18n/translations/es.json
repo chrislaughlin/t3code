@@ -18,8 +18,8 @@
   "ece7c59acc26a52f": "Resolviendo deltas",
   "72ff7998c0bc5796": "Haciendo checkout de archivos",
   "f999afca00c8768e": "Detenido",
-  "1c0b60942485e277": [["organization"], " gestiona las actualizaciones de Vibe Code."],
-  "3790963245580be2": [
+  "b67c78b79ede493d": [["organization"], " gestiona las actualizaciones de Vibe Code."],
+  "54aa2434c5947387": [
     ["organization"],
     " gestiona las actualizaciones de Vibe Code. Solo se pueden instalar versiones estables."
   ],
@@ -3404,8 +3404,8 @@
   "94e485621988ab44": ["Ruta: ", ["path"]],
   "ff56417bdb195448": ["Entorno: ", ["environment"]],
   "d4c2ae84e841347e": ["Esto quita ", ["count"], " entradas de proyecto agrupadas."],
-  "883dcb0264d65bf1": "Esos hilos y los hilos archivados se eliminan de Vibe Code. Las sesiones del proveedor se conservan.",
-  "f8991a490732b907": "Los hilos archivados se eliminan de Vibe Code. Las sesiones del proveedor se conservan.",
+  "ece55acec334cf53": "Esos hilos y los hilos archivados se eliminan de Vibe Code. Las sesiones del proveedor se conservan.",
+  "e296495f22133594": "Los hilos archivados se eliminan de Vibe Code. Las sesiones del proveedor se conservan.",
   "bebcd316dae945d9": "Esto solo quita las entradas del proyecto, no los archivos del disco.",
   "35dbd4fa0d95b57e": "Las demás entradas de este proyecto agrupado no se ven afectadas.",
   "0e54bead1984a4c7": "Esta acción no se puede deshacer.",
