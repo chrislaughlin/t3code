@@ -62,7 +62,17 @@ module.exports = async ({ appOutDir, electronPlatformName, arch, packager }) => 
       runner,
       `require(${JSON.stringify(helper)}).generatePreparedServerCache(${JSON.stringify(resources)}).then(()=>process.exit(0),e=>{console.error(e);process.exit(1)})`,
     );
-    result = spawnSync(executable, [runner], { env, encoding: "utf8", timeout: 120000 });
+    // posix_spawn of an unsigned x86_64 Electron from arm64 Node hangs on macOS 26
+    // (no output, until this timeout). afterPack is before signing. /usr/bin/arch
+    // translates the same binary and returns; the first translation is much slower
+    // than a native run.
+    const command = runsWithRosetta ? "/usr/bin/arch" : executable;
+    const args = runsWithRosetta ? ["-x86_64", executable, runner] : [runner];
+    result = spawnSync(command, args, {
+      env,
+      encoding: "utf8",
+      timeout: runsWithRosetta ? 300000 : 120000,
+    });
   } finally {
     fs.rmSync(state, { recursive: true, force: true });
   }

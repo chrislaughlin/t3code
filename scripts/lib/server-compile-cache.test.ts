@@ -74,7 +74,15 @@ it.each([
       const childProcess = require("node:child_process");
       const spawn = childProcess.spawnSync;
       childProcess.spawnSync = (executable, args, options) => {
-        require("node:assert/strict").equal(executable, ${JSON.stringify(NodePath.join(root, layout.executable))});
+        const assert = require("node:assert/strict");
+        const fixture = ${JSON.stringify(NodePath.join(root, layout.executable))};
+        const rosetta = ${JSON.stringify(platform === "darwin" && hostArch === "arm64" && arch === 1)};
+        if (rosetta) {
+          assert.equal(executable, "/usr/bin/arch");
+          assert.deepEqual(args.slice(0, 2), ["-x86_64", fixture]);
+          return spawn(process.execPath, args.slice(2), options);
+        }
+        assert.equal(executable, fixture);
         return spawn(process.execPath, args, options);
       };
       Object.defineProperty(process, "platform", { value: ${JSON.stringify(platform)} });
